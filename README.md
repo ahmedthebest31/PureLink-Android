@@ -1,8 +1,6 @@
 # >_ PureLink Android 🛡️
 
-**The Ultimate URL Sanitizer (Swiss Army Knife for Privacy).**
-
-PureLink is a powerful, lightweight, and accessibility-first Android utility designed to strip tracking parameters from URLs, expand shortened links, and provide essential tools for developers. Wrapped in a high-contrast **Terminal/Hacker style** interface.
+A small Android app that cleans links: it removes tracking parameters, expands shortened links, and turns cloud share links into direct download links. Built to work with TalkBack from the start.
 
 ---
 
@@ -11,12 +9,12 @@ PureLink is a powerful, lightweight, and accessibility-first Android utility des
 ### 🛡️ Privacy & URL Sanitization
 * **Deep Cleaning:** Instantly removes tracking tags like `utm_`, `fbclid`, `gclid`, `si`, and `ref` from shared links.
 * **Smart Unshortener:** Safely expands shortened URLs (e.g., `bit.ly`, `is.gd`) in the background to reveal the true destination before you visit.
-* **Bot-Proof Resolver:** Uses advanced User-Agent spoofing to bypass server-side bot protection when resolving links.
+* **Browser-like Requests:** Unshortening sends a normal mobile browser User-Agent, so redirect chains resolve the same way they do in a browser.
 
 ### 👁️ Background Monitor
 * **Clipboard Guard:** Runs silently in the background to detect and clean copied links automatically.
 * **Quick Settings Tile:** Toggle the monitoring service instantly from your notification shade (Quick Settings) without opening the app.
-* **Haptic Feedback:** Vibrates to confirm when a link has been cleaned or processed.
+* **Haptic Feedback:** Vibrates to confirm when a link has been cleaned or processed. There is also an optional confirmation sound, off by default.
 
 ### 📜 History & Smart Rules
 * **Local History:** Secure, local history log (last 10 links) with instant "Copy" and "Open" actions.
@@ -24,6 +22,7 @@ PureLink is a powerful, lightweight, and accessibility-first Android utility des
 
 ### ⚡ System Integration
 * **Invisible Share Target:** Sharing a link to PureLink triggers a transparent activity that cleans, copies, and closes instantly without disrupting your flow.
+* **First-run Guide:** A one-page welcome guide on first launch, and the same guide reopens from Settings.
 * **In-Place Text Cleaning:** Select any text or URL system-wide → Click the context menu (3 dots) → Choose "Pure Link". It instantly cleans and replaces the link right where you are typing!
 * **Direct Link:** Turns a cloud share link into a direct download link on the device, with no network call: Dropbox gets `dl=1`, OneDrive and SharePoint share links get `download=1`, and Google Drive `view` links become `uc?export=download`. Available as a button in Tools and as the `/direct` smart command, and the Settings switch (off by default) also applies it while cleaning.
 
@@ -34,7 +33,7 @@ PureLink is a powerful, lightweight, and accessibility-first Android utility des
 * **Ignore List:** Exclude specific domains from cleaning or URL processing.
 * **YouTube Shorts Resolver:** Automatically converts `youtube.com/shorts/xxx` links to standard `watch?v=` format.
 * **Adaptive Icons:** Modern Android 13+ adaptive launcher icons with proper foreground/background layers.
-* **Full Localization:** Seamlessly switch between English and Arabic interfaces on the fly with full RTL support.
+* **Full Localization:** Switch between English and Arabic on the fly, with full RTL support. The first launch follows the system language.
 * **Jetpack Compose:** The entire UI is built with Jetpack Compose, resulting in a smoother, more responsive, and lighter interface.
 * **Accessibility First ♿:** Designed by a blind developer. Enhanced TalkBack support with labeled touch targets and semantic descriptions for all interactive elements. WCAG AA contrast-compliant.
 
@@ -84,7 +83,7 @@ Check out **PureLink Desktop**, a high-performance system tool written in **Go (
 ---
 
 ### 🤝 Contributing
-Contributions to this project are welcome! If you find a bug, have an idea for an improvement, or want to contribute in any other way, please feel free to open an issue or submit a pull request.
+Contributions are welcome. Open an issue for a bug or an idea, or send a pull request.
 
 ### 📄 License
-[GNU General Public License v3.0](https://www.gnu.org/licenses/gpl-3.0.html) — see the [LICENSE](LICENSE) file for details.
+PureLink is released under the GNU General Public License v3.0. The full text is in the [LICENSE](LICENSE) file.
