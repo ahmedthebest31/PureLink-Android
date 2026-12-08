@@ -477,6 +477,10 @@ fun MainScreen(
                         onUrlDecode = {
                             FeedbackUtils.performHapticFeedback(context)
                             viewModel.urlDecodeInput()
+                        },
+                        onDirectLink = {
+                            FeedbackUtils.performHapticFeedback(context)
+                            viewModel.convertDirectLink()
                         }
                     )
                     2 -> SettingsTab(
@@ -484,6 +488,7 @@ fun MainScreen(
                         isServiceEnabled = uiState.isServiceEnabled,
                         unshortenEnabled = uiState.unshortenEnabled,
                         youtubeShortsEnabled = uiState.youtubeShortsEnabled,
+                        cloudBoostEnabled = uiState.cloudBoostEnabled,
                         smartCommandsEnabled = uiState.smartCommandsEnabled,
                         ignoreList = uiState.ignoreList,
                         vibrateEnabled = uiState.vibrateEnabled,
@@ -509,6 +514,10 @@ fun MainScreen(
                         onYoutubeShortsChange = {
                             FeedbackUtils.performHapticFeedback(context)
                             viewModel.setYoutubeShortsEnabled(it)
+                        },
+                        onCloudBoostChange = {
+                            FeedbackUtils.performHapticFeedback(context)
+                            viewModel.setCloudBoostEnabled(it)
                         },
                         onSmartCommandsChange = {
                             FeedbackUtils.performHapticFeedback(context)
@@ -931,6 +940,7 @@ private fun ToolsTab(
     onGenerateUuid: () -> Unit,
     onUrlEncode: () -> Unit,
     onUrlDecode: () -> Unit,
+    onDirectLink: () -> Unit,
     scrollState: ScrollState
 ) {
     Column(
@@ -1156,6 +1166,24 @@ private fun ToolsTab(
             }
         }
 
+        Spacer(modifier = Modifier.height(8.dp))
+
+        Row(modifier = Modifier.fillMaxWidth()) {
+            Button(
+                onClick = onDirectLink,
+                modifier = Modifier.weight(1f),
+                colors = ButtonDefaults.buttonColors(containerColor = ButtonInactive)
+            ) {
+                Text(
+                    text = stringResource(R.string.btn_direct_link),
+                    color = ButtonInactiveLabel,
+                    fontFamily = FontFamily.Monospace,
+                    fontSize = 12.sp,
+                    maxLines = 1
+                )
+            }
+        }
+
         Spacer(modifier = Modifier.height(24.dp))
     }
 }
@@ -1166,6 +1194,7 @@ private fun SettingsTab(
     isServiceEnabled: Boolean,
     unshortenEnabled: Boolean,
     youtubeShortsEnabled: Boolean,
+    cloudBoostEnabled: Boolean,
     smartCommandsEnabled: Boolean,
     ignoreList: Set<String>,
     vibrateEnabled: Boolean,
@@ -1177,6 +1206,7 @@ private fun SettingsTab(
     onAppGuideClick: () -> Unit,
     onUnshortenChange: (Boolean) -> Unit,
     onYoutubeShortsChange: (Boolean) -> Unit,
+    onCloudBoostChange: (Boolean) -> Unit,
     onSmartCommandsChange: (Boolean) -> Unit,
     onSmartCommandsHelpClick: () -> Unit,
     onIgnoreListClick: () -> Unit,
@@ -1315,6 +1345,12 @@ private fun SettingsTab(
                     label = stringResource(R.string.setting_youtube_shorts),
                     checked = youtubeShortsEnabled,
                     onCheckedChange = onYoutubeShortsChange
+                )
+                HorizontalDivider(color = DividerDark)
+                SettingsSwitch(
+                    label = stringResource(R.string.setting_direct_link),
+                    checked = cloudBoostEnabled,
+                    onCheckedChange = onCloudBoostChange
                 )
                 HorizontalDivider(color = DividerDark)
                 Row(
@@ -1755,6 +1791,7 @@ private fun SmartCommandsHelpDialog(onDismiss: () -> Unit) {
                     "b64e <text>" to stringResource(R.string.smart_cmd_b64e),
                     "b64d <data>" to stringResource(R.string.smart_cmd_b64d),
                     "uuid" to stringResource(R.string.smart_cmd_uuid),
+                    "direct <url>" to stringResource(R.string.smart_cmd_direct),
                     "upper [text]" to stringResource(R.string.smart_cmd_upper),
                     "lower [text]" to stringResource(R.string.smart_cmd_lower),
                     "capitalize [text]" to stringResource(R.string.smart_cmd_capitalize),

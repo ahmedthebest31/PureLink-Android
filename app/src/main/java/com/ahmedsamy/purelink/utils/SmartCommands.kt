@@ -51,6 +51,16 @@ object SmartCommands {
             input == "uuid" -> {
                 CommandResult(UUID.randomUUID().toString(), R.string.toast_smart_uuid)
             }
+            input.startsWith("direct ") -> {
+                val url = input.removePrefix("direct ").trim()
+                if (url.isEmpty()) return null
+                val boosted = CloudBoost.boost(url)
+                if (boosted != null) {
+                    CommandResult(boosted, R.string.toast_smart_direct)
+                } else {
+                    CommandResult(url, R.string.toast_smart_direct_failed)
+                }
+            }
             input == "upper" || input.startsWith("upper ") -> {
                 val content = input.removePrefix("upper").trim()
                 CommandResult(if (content.isEmpty()) trimmed.removePrefix("/upper").trim().uppercase() else content.uppercase(), R.string.toast_smart_upper)
