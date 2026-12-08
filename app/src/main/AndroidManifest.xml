@@ -34,6 +34,7 @@
         <activity
             android:name=".ShareActivity"
             android:exported="true"
+            android:label="@string/share_target_label"
             android:theme="@style/Theme.PureLink.Translucent"
             android:excludeFromRecents="true"
             android:noHistory="true">
