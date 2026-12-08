@@ -131,6 +131,7 @@ enum class Screen {
 fun MainScreen(
     viewModel: MainViewModel,
     onServiceClick: () -> Unit,
+    onBatteryClick: () -> Unit,
     onWhatsAppClick: (String) -> Unit,
     onTelegramClick: (String) -> Unit
 ) {
@@ -235,6 +236,20 @@ fun MainScreen(
             },
             containerColor = TerminalCardBackground,
             textContentColor = TextPrimary
+        )
+    }
+
+    if (uiState.showAccessibilityDisclosure) {
+        AccessibilityDisclosureDialog(
+            onAgree = {
+                FeedbackUtils.performHapticFeedback(context)
+                viewModel.dismissAccessibilityDisclosure()
+                onServiceClick()
+            },
+            onDecline = {
+                FeedbackUtils.performHapticFeedback(context)
+                viewModel.dismissAccessibilityDisclosure()
+            }
         )
     }
 
@@ -467,7 +482,11 @@ fun MainScreen(
                         selectedTheme = uiState.selectedTheme,
                         onServiceClick = {
                             FeedbackUtils.performHapticFeedback(context)
-                            onServiceClick()
+                            if (uiState.isServiceEnabled) onServiceClick() else viewModel.requestAccessibilityDisclosure()
+                        },
+                        onBatteryClick = {
+                            FeedbackUtils.performHapticFeedback(context)
+                            onBatteryClick()
                         },
                         onUnshortenChange = {
                             FeedbackUtils.performHapticFeedback(context)
@@ -1107,6 +1126,7 @@ private fun SettingsTab(
     selectedLanguage: String,
     selectedTheme: String,
     onServiceClick: () -> Unit,
+    onBatteryClick: () -> Unit,
     onUnshortenChange: (Boolean) -> Unit,
     onYoutubeShortsChange: (Boolean) -> Unit,
     onSmartCommandsChange: (Boolean) -> Unit,
@@ -1192,6 +1212,36 @@ private fun SettingsTab(
                         checkedTrackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)
                     ),
                     modifier = Modifier.clearAndSetSemantics { }
+                )
+            }
+            HorizontalDivider(color = DividerDark)
+            val batteryDesc = stringResource(R.string.setting_battery_title)
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable(role = Role.Button) { onBatteryClick() }
+                    .padding(vertical = 12.dp)
+                    .semantics { contentDescription = batteryDesc },
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(modifier = Modifier.weight(1f)) {
+                    Text(
+                        text = batteryDesc,
+                        color = TextLighter,
+                        fontFamily = FontFamily.Monospace
+                    )
+                    Text(
+                        text = stringResource(R.string.setting_battery_desc),
+                        color = TextMuted,
+                        fontFamily = FontFamily.Monospace,
+                        fontSize = 11.sp
+                    )
+                }
+                Text(
+                    text = ">",
+                    color = MaterialTheme.colorScheme.primary,
+                    fontFamily = FontFamily.Monospace,
+                    fontWeight = FontWeight.Bold
                 )
             }
         }
@@ -1653,6 +1703,59 @@ private fun SmartCommandsHelpDialog(onDismiss: () -> Unit) {
         confirmButton = {
             TextButton(onClick = onDismiss) {
                 Text(stringResource(R.string.btn_got_it), color = MaterialTheme.colorScheme.primary)
+            }
+        },
+        containerColor = TerminalCardBackground,
+        textContentColor = TextPrimary
+    )
+}
+
+/**
+ * The prominent disclosure Google Play asks for before an accessibility service is enabled.
+ * The system settings screen only opens when the user accepts this dialog.
+ */
+@Composable
+private fun AccessibilityDisclosureDialog(
+    onAgree: () -> Unit,
+    onDecline: () -> Unit
+) {
+    AlertDialog(
+        onDismissRequest = onDecline,
+        title = {
+            Text(
+                text = stringResource(R.string.disclosure_title),
+                fontFamily = FontFamily.Monospace,
+                color = TextPrimary
+            )
+        },
+        text = {
+            Text(
+                text = stringResource(R.string.disclosure_body),
+                color = TextPrimary,
+                fontSize = 13.sp
+            )
+        },
+        confirmButton = {
+            Button(
+                onClick = onAgree,
+                colors = ButtonDefaults.buttonColors(containerColor = ButtonActive)
+            ) {
+                Text(
+                    text = stringResource(R.string.disclosure_agree),
+                    color = ButtonLabel,
+                    fontFamily = FontFamily.Monospace,
+                    fontSize = 12.sp
+                )
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDecline) {
+                Text(
+                    text = stringResource(R.string.disclosure_decline),
+                    color = TextSecondary,
+                    fontFamily = FontFamily.Monospace,
+                    fontSize = 12.sp
+                )
             }
         },
         containerColor = TerminalCardBackground,

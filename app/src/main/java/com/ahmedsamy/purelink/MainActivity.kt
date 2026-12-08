@@ -1,12 +1,10 @@
 package com.ahmedsamy.purelink
 
-import android.annotation.SuppressLint
 import android.content.ClipboardManager
 import android.content.res.Configuration
 import android.graphics.Color
 import android.content.Intent
 import android.os.Bundle
-import android.os.PowerManager
 import android.provider.Settings
 import android.widget.Toast
 import android.content.Context
@@ -60,6 +58,7 @@ class MainActivity : AppCompatActivity() {
                 MainScreen(
                     viewModel = viewModel,
                     onServiceClick = ::handleServiceClick,
+                    onBatteryClick = ::handleBatteryClick,
                     onWhatsAppClick = ::openWhatsApp,
                     onTelegramClick = ::openTelegram
                 )
@@ -108,28 +107,30 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * Only ever called after the in-app prominent disclosure was accepted, so the user has read
+     * what the service does before the system settings screen opens.
+     */
     private fun handleServiceClick() {
-        if (!isBatteryOptimized()) {
-            askForBatteryOptimization()
-        } else if (!isAccessibilityServiceEnabled()) {
+        if (isAccessibilityServiceEnabled()) {
+            Toast.makeText(this, getString(R.string.service_already_running), Toast.LENGTH_SHORT).show()
+            return
+        }
+        try {
             startActivity(Intent(Settings.ACTION_ACCESSIBILITY_SETTINGS))
             Toast.makeText(this, getString(R.string.service_enable_prompt), Toast.LENGTH_LONG).show()
-        } else {
-            Toast.makeText(this, getString(R.string.service_already_running), Toast.LENGTH_SHORT).show()
+        } catch (_: Exception) {
+            Toast.makeText(this, getString(R.string.toast_open_failed), Toast.LENGTH_SHORT).show()
         }
     }
 
-    private fun isBatteryOptimized(): Boolean {
-        val pm = getSystemService(POWER_SERVICE) as PowerManager
-        return pm.isIgnoringBatteryOptimizations(packageName)
-    }
-
-    @SuppressLint("BatteryLife")
-    private fun askForBatteryOptimization() {
+    /**
+     * Optional battery tweak. The app no longer holds REQUEST_IGNORE_BATTERY_OPTIMIZATIONS and never
+     * shows the exemption dialog: this just opens the system list and lets the user decide.
+     */
+    private fun handleBatteryClick() {
         try {
-            val intent = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS)
-            intent.data = "package:$packageName".toUri()
-            startActivity(intent)
+            startActivity(Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS))
         } catch (_: Exception) {
             Toast.makeText(this, getString(R.string.battery_opt_unavailable), Toast.LENGTH_SHORT).show()
         }

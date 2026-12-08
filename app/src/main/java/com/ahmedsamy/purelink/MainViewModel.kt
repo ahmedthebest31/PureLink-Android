@@ -42,6 +42,7 @@ data class MainUiState(
         val toastMessage: ToastMessage? = null,
         val updateStatus: UpdateStatus = UpdateStatus.IDLE,
         val showOnboardingAlert: Boolean = false,
+        val showAccessibilityDisclosure: Boolean = false,
         val showSmartCommandsHelp: Boolean = false,
         val selectedLanguage: String = "",
         val selectedTab: Int = 0,
@@ -114,6 +115,15 @@ class MainViewModel(
     fun markOnboardingSeen() {
         settingsRepository.setOnboardingSeen()
         _uiState.update { it.copy(showOnboardingAlert = false) }
+    }
+
+    /** The service is only requested after the user reads and accepts the prominent disclosure. */
+    fun requestAccessibilityDisclosure() {
+        _uiState.update { it.copy(showAccessibilityDisclosure = true) }
+    }
+
+    fun dismissAccessibilityDisclosure() {
+        _uiState.update { it.copy(showAccessibilityDisclosure = false) }
     }
 
     fun updateRules() {
