@@ -22,7 +22,7 @@ object UrlCleaner {
         "utm_source", "utm_medium", "utm_campaign", "utm_term", "utm_content",
         "fbclid", "si", "ref", "gclid", "gclsrc", "dclid", "msclkid",
         "mc_eid", "_ga", "yclid", "vero_conv", "vero_id", "wickedid",
-        "share_id", "igshid"
+        "share_id", "igshid", "igsh"
     )
 
     // Pre-compiled regex for parameters to improve performance
@@ -93,6 +93,24 @@ object UrlCleaner {
     /**
      * Checks if a URL's host is in the ignore list.
      */
+    // Hosts worth resolving. Mirrors isShortLink() in the Go core: without this
+    // every URL paid a 5s connect + 5s read timeout when unshortening was on.
+    private val SHORTENER_HOSTS = listOf(
+        "bit.ly", "goo.gl", "t.co", "tinyurl.com", "is.gd",
+        "buff.ly", "amzn.to", "lnkd.in", "rebrand.ly", "shrtco.de"
+    )
+
+    fun isShortLink(url: String): Boolean {
+        return try {
+            val parsed = URL(url)
+            val host = parsed.host?.lowercase() ?: return false
+            if (SHORTENER_HOSTS.any { host == it || host.endsWith(".$it") }) return true
+            url.length < 30 && !host.contains("localhost") && !host.contains("127.0.0.1")
+        } catch (_: Exception) {
+            false
+        }
+    }
+
     fun isIgnored(url: String, ignoreList: Set<String>): Boolean {
         if (ignoreList.isEmpty()) return false
         return try {
@@ -149,7 +167,7 @@ object UrlCleaner {
                 return@forEach
             }
             
-            if (unshorten) {
+            if (unshorten && isShortLink(url)) {
                 val resolved = resolveUrl(url)
                 if (resolved != url) {
                     currentUrl = resolved

@@ -4,8 +4,6 @@ import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Intent
 import android.os.Bundle
-import android.widget.Toast
-import android.content.Context
 import androidx.appcompat.app.AppCompatActivity
 import com.ahmedsamy.purelink.data.HistoryRepository
 import com.ahmedsamy.purelink.data.SettingsRepository
