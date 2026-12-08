@@ -72,6 +72,8 @@ class ClipboardService : AccessibilityService() {
         if (::clipboard.isInitialized) {
             clipboard.removePrimaryClipChangedListener(clipListener)
         }
+        // Drop any pending "reset the guard flag" callback so nothing runs after the service is gone.
+        handler.removeCallbacksAndMessages(null)
         scope.cancel()
     }
 

@@ -87,15 +87,14 @@ class MainActivity : AppCompatActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        // Keep the activity's intent in sync, otherwise onResume replays the previous share.
+        setIntent(intent)
         handleIncomingIntent(intent)
     }
 
     override fun onResume() {
         super.onResume()
         viewModel.updateServiceEnabled(isAccessibilityServiceEnabled())
-
-        // Handle intents that arrived while paused
-        handleIncomingIntent(intent)
     }
 
     private fun handleIncomingIntent(intent: Intent?) {
