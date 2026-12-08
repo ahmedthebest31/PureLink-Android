@@ -2,11 +2,13 @@
     <string name="app_name">Pure Link</string>
     <string name="service_desc">Pure Link Monitor for clipboard cleaning</string>
 
-    <string name="accessibility_service_description">This service monitors your clipboard content to automatically detect, unshorten, and remove tracking parameters, ads, and malicious add-ons from copied links without needing to open the app. This feature runs silently in the background and is compatible with all applications.
+    <string name="accessibility_service_description">PureLink uses this Accessibility Service to watch the text you copy, clean the links inside it, and run the smart commands you type, without opening the app.
 
-Privacy Notice: Internet access is required solely to resolve shortened URLs to their original destination. Pure Link does not record, store, or share your personal data or clipboard content with any third parties.
+What it reads: the text on your clipboard, and only when you copy something. It does not read your screen, your typing, or the content of other apps, and it cannot control other apps.
 
-Note: Enabling this service is optional. If you prefer not to use it, you can manually paste links into the Pure Link app for cleaning.</string>
+Privacy: cleaning happens on your device. The app keeps your last ten cleaned links in a local history so you can reuse them, and it never sends what you copy to a server. Internet is used only to follow a shortened link when you turn unshortening on, and to download the tracking-filter list.
+
+Note: Enabling this service is optional. Without it you can paste links into the app and clean them by hand.</string>
 
     <string name="cancel">Later</string>
     <string name="clean_link_action">Clean with Pure Link</string>
@@ -204,7 +206,13 @@ Note: Enabling this service is optional. If you prefer not to use it, you can ma
 
     <!-- Accessibility prominent disclosure -->
     <string name="disclosure_title">Before you turn on the service</string>
-    <string name="disclosure_body">PureLink uses Android\'s Accessibility Service for one purpose only: to read the text you copy, clean the links inside it, and run the smart commands you type.\n\nEverything happens on your device. PureLink does not collect, store or share what you copy, and it does not read your screen, your typing, or other apps\' content.\n\nInternet is used only when you enable link unshortening, to follow a shortened link to its real destination.\n\nYou can turn the service off at any time in Android Settings, and the app keeps working when you paste links into it manually.</string>
+    <string name="disclosure_body">PureLink uses Android\'s Accessibility Service for one purpose only: to read the text you copy, clean the links inside it, and run the smart commands you type.
+
+It reads the clipboard only when you copy something. It does not read your screen, your typing, or other apps\' content, and it cannot control other apps.
+
+Cleaning happens on your device. The app keeps your last ten cleaned links in a local history so you can reuse them, and nothing you copy is sent to a server. Internet is used only to follow a shortened link when you turn unshortening on, and to download the tracking-filter list.
+
+You can turn the service off at any time in Android Settings, and the app keeps working when you paste links into it manually.</string>
     <string name="disclosure_agree">Agree and continue</string>
     <string name="disclosure_decline">Not now</string>
 
@@ -218,7 +226,7 @@ Note: Enabling this service is optional. If you prefer not to use it, you can ma
     <string name="welcome_step1_title">Clean by hand</string>
     <string name="welcome_step1_body">Paste any link into the Dashboard and tap EXECUTE. The cleaned link is copied for you.</string>
     <string name="welcome_step2_title">Clean automatically</string>
-    <string name="welcome_step2_body">Turn on the Accessibility Service and every link you copy is cleaned in the background, without opening the app.</string>
+    <string name="welcome_step2_body">Turn on the Accessibility Service and links you copy are cleaned in the background, without opening the app. Newer Android versions decide when an app may read the clipboard.</string>
     <string name="welcome_step3_title">Smart Commands</string>
     <string name="welcome_step3_body">Copy a command like /uuid or /b64e text and PureLink runs it for you.</string>
     <string name="btn_get_started">Get started</string>
