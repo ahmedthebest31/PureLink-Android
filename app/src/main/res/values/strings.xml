@@ -225,4 +225,10 @@ Note: Enabling this service is optional. If you prefer not to use it, you can ma
     <string name="btn_get_started">Get started</string>
     <string name="btn_enable_auto">Enable automatic cleaning</string>
     <string name="setting_app_guide">App Guide</string>
+
+    <!-- Developer tools -->
+    <string name="btn_url_encode">URL Encode</string>
+    <string name="btn_url_decode">URL Decode</string>
+    <string name="toast_no_input">Enter text first</string>
+    <string name="toast_url_invalid">Invalid URL encoding</string>
 </resources>

@@ -469,6 +469,14 @@ fun MainScreen(
                         onGenerateUuid = {
                             FeedbackUtils.performHapticFeedback(context)
                             viewModel.generateUuid()
+                        },
+                        onUrlEncode = {
+                            FeedbackUtils.performHapticFeedback(context)
+                            viewModel.urlEncodeInput()
+                        },
+                        onUrlDecode = {
+                            FeedbackUtils.performHapticFeedback(context)
+                            viewModel.urlDecodeInput()
                         }
                     )
                     2 -> SettingsTab(
@@ -921,6 +929,8 @@ private fun ToolsTab(
     onBase64Encode: () -> Unit,
     onBase64Decode: () -> Unit,
     onGenerateUuid: () -> Unit,
+    onUrlEncode: () -> Unit,
+    onUrlDecode: () -> Unit,
     scrollState: ScrollState
 ) {
     Column(
@@ -1108,6 +1118,37 @@ private fun ToolsTab(
                 Text(
                     text = stringResource(R.string.btn_uuid),
                     color = ButtonInactiveLabel,
+                    fontFamily = FontFamily.Monospace,
+                    fontSize = 12.sp,
+                    maxLines = 1
+                )
+            }
+        }
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Button(
+                onClick = onUrlEncode,
+                modifier = Modifier.weight(1f),
+                colors = ButtonDefaults.buttonColors(containerColor = ButtonActive)
+            ) {
+                Text(
+                    text = stringResource(R.string.btn_url_encode),
+                    color = ButtonLabel,
+                    fontFamily = FontFamily.Monospace,
+                    fontSize = 12.sp,
+                    maxLines = 1
+                )
+            }
+            Button(
+                onClick = onUrlDecode,
+                modifier = Modifier.weight(1f),
+                colors = ButtonDefaults.buttonColors(containerColor = ButtonSecondary)
+            ) {
+                Text(
+                    text = stringResource(R.string.btn_url_decode),
+                    color = ButtonSecondaryLabel,
                     fontFamily = FontFamily.Monospace,
                     fontSize = 12.sp,
                     maxLines = 1

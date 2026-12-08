@@ -230,4 +230,10 @@
     <string name="btn_get_started">ابدأ</string>
     <string name="btn_enable_auto">تمكين التنظيف التلقائي</string>
     <string name="setting_app_guide">دليل الاستخدام</string>
+
+    <!-- Developer tools -->
+    <string name="btn_url_encode">ترميز URL</string>
+    <string name="btn_url_decode">فك ترميز URL</string>
+    <string name="toast_no_input">اكتب نص الأول</string>
+    <string name="toast_url_invalid">ترميز URL غير صحيح</string>
 </resources>
