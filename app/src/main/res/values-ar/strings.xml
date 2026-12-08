@@ -158,7 +158,7 @@
     <string name="lang_arabic">العربية</string>
 
     <string name="about_title">عن التطبيق</string>
-    <string name="about_message">PureLink v3.0.0\n\nأحمد سامي\nahmedthebest31@gmail.com\nhttps://github.com/ahmedthebest31\n\nأداة مفتوحة المصدر لتنظيف روابط التتبع والحفاظ على الخصوصية. صممت خصيصاً للمكفوفين وبُنيت باستخدام Jetpack Compose.</string>
+    <string name="about_message">PureLink v4.0.0\n\nأحمد سامي\nahmedthebest31@gmail.com\nhttps://github.com/ahmedthebest31\n\nأداة مفتوحة المصدر لتنظيف روابط التتبع والحفاظ على الخصوصية. صممت خصيصاً للمكفوفين وبُنيت باستخدام Jetpack Compose.</string>
     <string name="btn_ok">حسناً</string>
     <string name="btn_copy">نسخ</string>
     <string name="btn_clear">مسح</string>
