@@ -228,6 +228,7 @@
 
     <!-- Optional battery tweak -->
     <string name="setting_battery_title">تحسين البطارية</string>
+    <string name="setting_battery_hint">بعض الموبايلات (شاومي، أوبو، فيفو) بتوقف الخدمات في الخلفية. فعّل خدمة إمكانية الوصول الأول، وبعدين اسمح لـ PureLink هنا عشان تفضل شغالة.</string>
     <string name="setting_battery_desc">اختياري. بيفتح إعدادات أندرويد لو النظام بيوقف الخدمة.</string>
 
     <!-- Welcome guide -->

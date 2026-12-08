@@ -219,6 +219,7 @@ You can turn the service off at any time in Android Settings, and the app keeps 
 
     <!-- Optional battery tweak -->
     <string name="setting_battery_title">Battery optimisation</string>
+    <string name="setting_battery_hint">Some phones (Xiaomi, Oppo, vivo) stop background services. Turn the Accessibility Service on first, then allow PureLink here so it keeps running.</string>
     <string name="setting_battery_desc">Optional. Opens Android settings if the system keeps stopping the service.</string>
 
     <!-- Welcome guide -->
