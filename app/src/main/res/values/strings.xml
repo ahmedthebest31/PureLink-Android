@@ -128,8 +128,14 @@ Note: Enabling this service is optional. If you prefer not to use it, you can ma
     <string name="toast_cleaned">Cleaned! 🧹</string>
     <string name="toast_no_links">No links found.</string>
     <string name="toast_nothing_to_clean">Nothing to clean.</string>
-    <string name="toast_cleaned_plural">Cleaned %1$d links.</string>
-    <string name="toast_unshortened_plural">Cleaned %1$d and unshortened %2$d links.</string>
+    <plurals name="toast_cleaned_plural">
+        <item quantity="one">Cleaned %1$d link.</item>
+        <item quantity="other">Cleaned %1$d links.</item>
+    </plurals>
+    <plurals name="toast_unshortened_plural">
+        <item quantity="one">Cleaned %1$d link and unshortened %2$d.</item>
+        <item quantity="other">Cleaned %1$d links and unshortened %2$d.</item>
+    </plurals>
     <string name="toast_open_browser_failed">No app found to open this link.</string>
     <string name="toast_paste_number">Paste number!</string>
     <string name="toast_paste_username">Paste username!</string>

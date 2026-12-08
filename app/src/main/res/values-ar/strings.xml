@@ -125,8 +125,22 @@
     <string name="toast_cleaned">تم التنظيف! 🧹</string>
     <string name="toast_no_links">لا توجد روابط.</string>
     <string name="toast_nothing_to_clean">لا يوجد شيء للتنظيف.</string>
-    <string name="toast_cleaned_plural">تم تنظيف %1$d روابط.</string>
-    <string name="toast_unshortened_plural">تم تنظيف %1$d وفك %2$d روابط.</string>
+    <plurals name="toast_cleaned_plural">
+        <item quantity="zero">تم تنظيف %1$d روابط.</item>
+        <item quantity="one">تم تنظيف %1$d رابط.</item>
+        <item quantity="two">تم تنظيف %1$d رابطين.</item>
+        <item quantity="few">تم تنظيف %1$d روابط.</item>
+        <item quantity="many">تم تنظيف %1$d رابطًا.</item>
+        <item quantity="other">تم تنظيف %1$d رابط.</item>
+    </plurals>
+    <plurals name="toast_unshortened_plural">
+        <item quantity="zero">تم تنظيف %1$d رابط، وفك اختصار %2$d.</item>
+        <item quantity="one">تم تنظيف %1$d رابط، وفك اختصار %2$d.</item>
+        <item quantity="two">تم تنظيف %1$d رابطين، وفك اختصار %2$d.</item>
+        <item quantity="few">تم تنظيف %1$d روابط، وفك اختصار %2$d.</item>
+        <item quantity="many">تم تنظيف %1$d رابطًا، وفك اختصار %2$d.</item>
+        <item quantity="other">تم تنظيف %1$d رابط، وفك اختصار %2$d.</item>
+    </plurals>
     <string name="toast_open_browser_failed">لا يوجد تطبيق لفتح الرابط.</string>
     <string name="toast_paste_number">ألصق الرقم أولاً!</string>
     <string name="toast_paste_username">ألصق اسم المستخدم!</string>

@@ -10,6 +10,7 @@ import androidx.appcompat.app.AppCompatActivity
 import com.ahmedsamy.purelink.data.HistoryRepository
 import com.ahmedsamy.purelink.data.SettingsRepository
 import com.ahmedsamy.purelink.utils.FeedbackUtils
+import com.ahmedsamy.purelink.utils.SafeResources
 import com.ahmedsamy.purelink.utils.UrlCleaner
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -63,12 +64,21 @@ class ShareActivity : AppCompatActivity() {
                      clipboard.setPrimaryClip(ClipData.newPlainText(getString(R.string.clipboard_label), cleaned))
                      
                      // Show detailed toast
-                     val message = if (result.unshortenCount > 0) {
-                         getString(R.string.toast_unshortened_plural, result.cleanCount, result.unshortenCount)
-                     } else if (result.cleanCount > 0) {
-                         getString(R.string.toast_cleaned_plural, result.cleanCount)
-                     } else {
-                         getString(R.string.toast_cleaned)
+                     val message = when {
+                         result.unshortenCount > 0 -> SafeResources.quantityText(
+                             this@ShareActivity,
+                             R.plurals.toast_unshortened_plural,
+                             result.cleanCount,
+                             result.cleanCount,
+                             result.unshortenCount
+                         )
+                         result.cleanCount > 0 -> SafeResources.quantityText(
+                             this@ShareActivity,
+                             R.plurals.toast_cleaned_plural,
+                             result.cleanCount,
+                             result.cleanCount
+                         )
+                         else -> SafeResources.plainText(this@ShareActivity, R.string.toast_cleaned)
                      }
                      FeedbackUtils.showToast(this@ShareActivity, message)
                      FeedbackUtils.performHapticFeedback(this@ShareActivity)

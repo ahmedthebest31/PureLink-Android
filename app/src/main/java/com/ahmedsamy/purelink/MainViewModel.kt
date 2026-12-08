@@ -55,6 +55,9 @@ data class MainUiState(
 )
 
 sealed class ToastMessage {
+    /** A quantity string: [resId] is a plurals resource, [quantity] picks the grammatical form. */
+    data class Quantity(val resId: Int, val quantity: Int, val args: List<Any> = emptyList()) : ToastMessage()
+
     data class Resource(val resId: Int, val args: List<Any> = emptyList()) : ToastMessage()
     data class Literal(val message: String) : ToastMessage()
 }
@@ -232,9 +235,9 @@ class MainViewModel(
                 }
                 
                 if (result.unshortenCount > 0) {
-                    showToast(ToastMessage.Resource(R.string.toast_unshortened_plural, listOf(result.cleanCount, result.unshortenCount)))
+                    showToast(ToastMessage.Quantity(R.plurals.toast_unshortened_plural, result.cleanCount, listOf(result.cleanCount, result.unshortenCount)))
                 } else {
-                    showToast(ToastMessage.Resource(R.string.toast_cleaned_plural, listOf(result.cleanCount)))
+                    showToast(ToastMessage.Quantity(R.plurals.toast_cleaned_plural, result.cleanCount, listOf(result.cleanCount)))
                 }
             } else {
                  // Technically shouldn't happen if cleanedText != originalText but for safety
@@ -475,7 +478,7 @@ class MainViewModel(
     }
 
     fun openRepo() {
-        openUrl("https://github.com/ahmedsamy/PureLink-Android")
+        openUrl("https://github.com/ahmedthebest31/PureLink-Android")
     }
 
     fun openPayPal() {

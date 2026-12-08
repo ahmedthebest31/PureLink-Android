@@ -122,6 +122,7 @@ import com.ahmedsamy.purelink.ui.theme.TextMuted
 import com.ahmedsamy.purelink.ui.theme.TextPrimary
 import com.ahmedsamy.purelink.ui.theme.TextSecondary
 import com.ahmedsamy.purelink.utils.FeedbackUtils
+import com.ahmedsamy.purelink.utils.SafeResources
 
 enum class Screen {
     HOME, HISTORY, IGNORE_LIST
@@ -148,22 +149,21 @@ fun MainScreen(
 
     LaunchedEffect(uiState.toastMessage) {
         uiState.toastMessage?.let { toast ->
-            val message = when (toast) {
-                is ToastMessage.Resource -> {
-                    if (toast.args.isEmpty()) {
-                        context.getString(toast.resId)
-                    } else {
-                        if (toast.resId == R.string.toast_cleaned_plural || toast.resId == R.string.toast_unshortened_plural) {
-                            val count = toast.args[0] as Int
-                            context.resources.getQuantityString(toast.resId, count, *toast.args.toTypedArray())
-                        } else {
-                            context.getString(toast.resId, *toast.args.toTypedArray())
-                        }
-                    }
+            val message = try {
+                when (toast) {
+                    is ToastMessage.Resource ->
+                        SafeResources.plainText(context, toast.resId, *toast.args.toTypedArray())
+                    is ToastMessage.Quantity ->
+                        SafeResources.quantityText(context, toast.resId, toast.quantity, *toast.args.toTypedArray())
+                    is ToastMessage.Literal -> toast.message
                 }
-                is ToastMessage.Literal -> toast.message
+            } catch (_: Exception) {
+                // A broken or missing translation must never take the app down.
+                ""
             }
-            Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+            if (message.isNotEmpty()) {
+                Toast.makeText(context, message, Toast.LENGTH_SHORT).show()
+            }
             viewModel.clearToast()
         }
     }
