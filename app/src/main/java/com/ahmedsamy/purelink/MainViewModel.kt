@@ -16,6 +16,7 @@ import androidx.lifecycle.viewModelScope
 import com.ahmedsamy.purelink.data.HistoryItem
 import com.ahmedsamy.purelink.data.HistoryRepository
 import com.ahmedsamy.purelink.data.SettingsRepository
+import com.ahmedsamy.purelink.utils.DevTools
 import com.ahmedsamy.purelink.utils.UrlCleaner
 import java.util.UUID
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -360,6 +361,33 @@ class MainViewModel(
         _uiState.update { it.copy(toolsOutputText = uuid) }
         copyToClipboard(uuid)
     }
+
+    private fun publishToolOutput(text: String) {
+        _uiState.update { it.copy(toolsOutputText = text) }
+        copyToClipboard(text)
+    }
+
+    private fun runTextTool(errorResId: Int, transform: (String) -> String?) {
+        val text = _uiState.value.inputText.trim()
+        if (text.isEmpty()) {
+            showToast(ToastMessage.Resource(R.string.toast_no_input))
+            return
+        }
+        val result = try {
+            transform(text)
+        } catch (e: Exception) {
+            null
+        }
+        if (result.isNullOrEmpty()) {
+            showToast(ToastMessage.Resource(errorResId))
+            return
+        }
+        publishToolOutput(result)
+    }
+
+    fun urlEncodeInput() = runTextTool(R.string.toast_no_input) { DevTools.urlEncode(it) }
+
+    fun urlDecodeInput() = runTextTool(R.string.toast_url_invalid) { DevTools.urlDecode(it) }
 
     fun handleIncomingText(text: String?) {
         if (!text.isNullOrEmpty()) {
