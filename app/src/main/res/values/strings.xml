@@ -46,6 +46,7 @@ Note: Enabling this service is optional. Without it you can paste links into the
     <string name="ignore_list_empty">No domains ignored yet.\nTap + to add one.</string>
     <string name="btn_add">Add</string>
     <string name="setting_haptic">Haptic Feedback</string>
+    <string name="setting_sound">Confirmation sound</string>
     <string name="setting_verbose">Verbose Mode (Toasts)</string>
     <string name="setting_smart_commands">Smart Commands</string>
     <string name="desc_smart_commands_help">Smart Commands Help</string>

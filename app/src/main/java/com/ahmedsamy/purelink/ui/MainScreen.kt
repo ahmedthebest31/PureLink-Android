@@ -492,6 +492,7 @@ fun MainScreen(
                         smartCommandsEnabled = uiState.smartCommandsEnabled,
                         ignoreList = uiState.ignoreList,
                         vibrateEnabled = uiState.vibrateEnabled,
+                        soundEnabled = uiState.soundEnabled,
                         toastEnabled = uiState.toastEnabled,
                         selectedLanguage = uiState.selectedLanguage,
                         selectedTheme = uiState.selectedTheme,
@@ -534,6 +535,10 @@ fun MainScreen(
                         onVibrateChange = {
                             FeedbackUtils.performHapticFeedback(context)
                             viewModel.setVibrateEnabled(it)
+                        },
+                        onSoundChange = {
+                            viewModel.setSoundEnabled(it)
+                            if (it) FeedbackUtils.performHapticFeedback(context)
                         },
                         onToastChange = {
                             FeedbackUtils.performHapticFeedback(context)
@@ -1198,6 +1203,7 @@ private fun SettingsTab(
     smartCommandsEnabled: Boolean,
     ignoreList: Set<String>,
     vibrateEnabled: Boolean,
+    soundEnabled: Boolean,
     toastEnabled: Boolean,
     selectedLanguage: String,
     selectedTheme: String,
@@ -1211,6 +1217,7 @@ private fun SettingsTab(
     onSmartCommandsHelpClick: () -> Unit,
     onIgnoreListClick: () -> Unit,
     onVibrateChange: (Boolean) -> Unit,
+    onSoundChange: (Boolean) -> Unit,
     onToastChange: (Boolean) -> Unit,
     onLanguageChange: (String) -> Unit,
     onThemeChange: (String) -> Unit,
@@ -1432,6 +1439,12 @@ private fun SettingsTab(
                     label = stringResource(R.string.setting_haptic),
                     checked = vibrateEnabled,
                     onCheckedChange = onVibrateChange
+                )
+                HorizontalDivider(color = DividerDark)
+                SettingsSwitch(
+                    label = stringResource(R.string.setting_sound),
+                    checked = soundEnabled,
+                    onCheckedChange = onSoundChange
                 )
                 HorizontalDivider(color = DividerDark)
                 SettingsSwitch(

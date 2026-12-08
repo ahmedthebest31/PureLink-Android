@@ -47,6 +47,7 @@
     <string name="ignore_list_empty">لم يتم تجاهل أي نطاقات.\nاضغط + للإضافة.</string>
     <string name="btn_add">إضافة</string>
     <string name="setting_haptic">الاهتزاز</string>
+    <string name="setting_sound">صوت التأكيد</string>
     <string name="setting_verbose">التنبيهات المنبثقة</string>
     <string name="setting_smart_commands">الأوامر الذكية</string>
     <string name="desc_smart_commands_help">مساعدة الأوامر الذكية</string>

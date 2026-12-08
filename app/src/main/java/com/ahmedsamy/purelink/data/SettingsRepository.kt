@@ -18,6 +18,14 @@ class SettingsRepository(context: Context) {
         return prefs.getBoolean("vibrate", true)
     }
 
+    fun isSoundEnabled(): Boolean {
+        return prefs.getBoolean("sound", false)
+    }
+
+    fun setSoundEnabled(enabled: Boolean) {
+        prefs.edit { putBoolean("sound", enabled) }
+    }
+
     fun isToastEnabled(): Boolean {
         return prefs.getBoolean("toast", true)
     }

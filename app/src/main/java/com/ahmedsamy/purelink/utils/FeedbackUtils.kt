@@ -1,6 +1,7 @@
 package com.ahmedsamy.purelink.utils
 
 import android.content.Context
+import android.media.RingtoneManager
 import android.os.VibrationEffect
 import android.os.Vibrator
 import android.widget.Toast
@@ -16,6 +17,24 @@ object FeedbackUtils {
             if (vibrator?.hasVibrator() == true) {
                 vibrator.vibrate(VibrationEffect.createOneShot(20, 40))
             }
+        }
+        if (repo.isSoundEnabled()) {
+            playConfirmationSound(context)
+        }
+    }
+
+    /**
+     * One short confirmation tone, taken from the user's own notification sound so it matches the
+     * rest of the phone. Off by default; nothing plays unless the switch is on.
+     */
+    private fun playConfirmationSound(context: Context) {
+        try {
+            val uri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
+                ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)
+                ?: return
+            RingtoneManager.getRingtone(context.applicationContext, uri)?.play()
+        } catch (_: Exception) {
+            // A missing or broken system tone must never interrupt the action that asked for it.
         }
     }
 
