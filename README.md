@@ -25,12 +25,12 @@ PureLink is a powerful, lightweight, and accessibility-first Android utility des
 ### ⚡ System Integration
 * **Invisible Share Target:** Sharing a link to PureLink triggers a transparent activity that cleans, copies, and closes instantly without disrupting your flow.
 * **In-Place Text Cleaning:** Select any text or URL system-wide → Click the context menu (3 dots) → Choose "Pure Link". It instantly cleans and replaces the link right where you are typing!
-* **Cloud Boost:** Converts Dropbox share links to direct `?dl=1` download links, and Google Drive `view` links to direct `uc?export=download` links.
+* **Direct Link:** Turns a cloud share link into a direct download link on the device, with no network call: Dropbox gets `dl=1`, OneDrive and SharePoint share links get `download=1`, and Google Drive `view` links become `uc?export=download`. Available as a button in Tools and as the `/direct` smart command, and the Settings switch (off by default) also applies it while cleaning.
 
 ### 🎨 UI & Accessibility
-* **3-Tab Bottom Navigation:** Switch seamlessly between Dashboard (stats & history), Tools (Base64, UUID, chat), and Settings.
+* **3-Tab Bottom Navigation:** Switch seamlessly between Dashboard (stats & history), Tools (Base64, URL, UUID, Direct Link, chat), and Settings.
 * **7 Themes 🎭:** Matrix Green, Amber CRT, Dracula, Monokai, Light, High Contrast, and System (follows device dark/light mode).
-* **Smart Commands ⌨️:** Type `/wa`, `/tg`, `/b64e`, `/b64d`, `/uuid`, `/upper`, `/lower`, `/capitalize`, `/reverse`, `/clear`, or `/trim` followed by text for instant processing.
+* **Smart Commands ⌨️:** Type `/wa`, `/tg`, `/b64e`, `/b64d`, `/uuid`, `/direct`, `/upper`, `/lower`, `/capitalize`, `/reverse`, `/clear`, or `/trim` followed by text for instant processing.
 * **Ignore List:** Exclude specific domains from cleaning or URL processing.
 * **YouTube Shorts Resolver:** Automatically converts `youtube.com/shorts/xxx` links to standard `watch?v=` format.
 * **Adaptive Icons:** Modern Android 13+ adaptive launcher icons with proper foreground/background layers.
@@ -41,7 +41,7 @@ PureLink is a powerful, lightweight, and accessibility-first Android utility des
 ### 🛠️ Developer & Social Tools
 * **WhatsApp Direct:** Copy any phone number → Open chat immediately without saving the contact.
 * **Telegram Direct:** Open usernames directly.
-* **Base64 & UUID:** Built-in Base64 Encoder/Decoder and one-click UUID Generator.
+* **Base64, URL & UUID:** Built-in Base64 encoder/decoder, URL encode/decode (handy for Arabic text in links), one-click UUID generator, and Direct Link.
 
 ---
 
@@ -66,7 +66,7 @@ PureLink is a powerful, lightweight, and accessibility-first Android utility des
 
 Or get the latest APK directly from the [Releases page](https://github.com/ahmedthebest31/PureLink-Android/releases).
 
-> **Note:** This app is fully native, lightweight (~2MB), respects your privacy, and requires no unnecessary permissions.
+> **Note:** This app is fully native, lightweight (~2MB), respects your privacy, and requires no unnecessary permissions. It does not ask for a battery optimisation exemption: the accessibility service is optional, explained in a disclosure dialog before it is enabled, and the app works without it.
 
 ---
 
