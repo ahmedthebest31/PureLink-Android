@@ -1,5 +1,8 @@
 package com.ahmedsamy.purelink
 
+import android.content.res.Configuration
+import android.graphics.Color
+import android.graphics.drawable.Icon
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
 import android.content.Context
@@ -52,7 +55,20 @@ class PureLinkTileService : TileService() {
             tile.state = Tile.STATE_UNAVAILABLE
             tile.label = getString(R.string.tile_disabled)
         }
+        tile.icon = tileIcon()
         tile.updateTile()
+    }
+
+    /**
+     * Quick Settings panels usually tint tile icons themselves, but a few skins do not, so the
+     * glyph also gets an explicit black or white tint from the current system theme.
+     */
+    private fun tileIcon(): Icon {
+        val night = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) ==
+            Configuration.UI_MODE_NIGHT_YES
+        return Icon.createWithResource(this, R.drawable.ic_tile_purelink).apply {
+            setTint(if (night) Color.WHITE else Color.BLACK)
+        }
     }
 
     private fun isAccessibilityServiceEnabled(): Boolean {
