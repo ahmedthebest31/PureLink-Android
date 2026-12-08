@@ -1,7 +1,6 @@
 package com.ahmedsamy.purelink
 
 import android.annotation.SuppressLint
-import android.app.AlertDialog
 import android.content.ClipboardManager
 import android.content.res.Configuration
 import android.graphics.Color
@@ -21,8 +20,6 @@ import androidx.compose.runtime.getValue
 import com.ahmedsamy.purelink.data.SettingsRepository
 import com.ahmedsamy.purelink.ui.MainScreen
 import com.ahmedsamy.purelink.ui.theme.PureLinkTheme
-import androidx.appcompat.app.AppCompatDelegate
-import androidx.core.os.LocaleListCompat
 
 import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge

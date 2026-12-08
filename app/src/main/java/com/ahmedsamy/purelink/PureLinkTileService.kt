@@ -2,7 +2,6 @@ package com.ahmedsamy.purelink
 
 import android.service.quicksettings.Tile
 import android.service.quicksettings.TileService
-import android.widget.Toast
 import android.content.Context
 import androidx.core.content.edit
 import com.ahmedsamy.purelink.utils.FeedbackUtils

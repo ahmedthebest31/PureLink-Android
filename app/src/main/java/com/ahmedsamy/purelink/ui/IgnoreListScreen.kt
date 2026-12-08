@@ -1,7 +1,6 @@
 package com.ahmedsamy.purelink.ui
 
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -17,8 +16,6 @@ import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -51,12 +48,10 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.TextStyle
 import com.ahmedsamy.purelink.MainViewModel
 import com.ahmedsamy.purelink.R
-import com.ahmedsamy.purelink.ui.theme.ButtonActive
 import com.ahmedsamy.purelink.ui.theme.DividerMedium
 import com.ahmedsamy.purelink.ui.theme.TerminalCardBackground
 import com.ahmedsamy.purelink.ui.theme.TerminalGreen
 import com.ahmedsamy.purelink.ui.theme.TextHint
-import com.ahmedsamy.purelink.ui.theme.TextLighter
 import com.ahmedsamy.purelink.ui.theme.TextMuted
 import com.ahmedsamy.purelink.ui.theme.TextPrimary
 import com.ahmedsamy.purelink.ui.theme.TextSecondary

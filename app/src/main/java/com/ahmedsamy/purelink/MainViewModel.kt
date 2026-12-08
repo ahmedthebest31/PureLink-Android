@@ -5,7 +5,6 @@ import android.content.ClipboardManager
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
-import android.content.res.Resources
 import android.net.Uri
 import android.util.Base64
 import androidx.appcompat.app.AppCompatDelegate
@@ -19,13 +18,11 @@ import com.ahmedsamy.purelink.data.HistoryRepository
 import com.ahmedsamy.purelink.data.SettingsRepository
 import com.ahmedsamy.purelink.utils.UrlCleaner
 import java.util.UUID
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import com.ahmedsamy.purelink.utils.FeedbackUtils
 
 data class MainUiState(
