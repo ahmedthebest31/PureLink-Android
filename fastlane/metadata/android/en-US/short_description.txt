@@ -1,1 +1,1 @@
-Clean URLs, remove tracking, unshorten links & view history.
+Clean links, strip tracking, unshorten, and direct-download tools.

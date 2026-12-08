@@ -1,0 +1,9 @@
+v4.1.0
+Fixed the crash when a cleaning toast needed a plural form.
+Fixed the crash when sharing a link from another app.
+Sharing a link no longer cleans it twice.
+Rate App opens Google Play again.
+New: URL encode/decode, and Direct Link for Drive, Dropbox and OneDrive share links (off by default).
+One-page welcome guide, plus a guide in Settings.
+The service disclosure now says exactly what the app reads.
+Optional confirmation sound. New tile icon.
