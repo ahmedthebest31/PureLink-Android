@@ -40,6 +40,7 @@ data class MainUiState(
         val smartCommandsEnabled: Boolean = false,
         val ignoreList: Set<String> = emptySet(),
         val vibrateEnabled: Boolean = true,
+        val soundEnabled: Boolean = false,
         val toastEnabled: Boolean = true,
         val isResolving: Boolean = false,
         val toastMessage: ToastMessage? = null,
@@ -160,6 +161,7 @@ class MainViewModel(
                     smartCommandsEnabled = settingsRepository.isSmartCommandsEnabled(),
                     ignoreList = settingsRepository.getIgnoreList(),
                     vibrateEnabled = settingsRepository.isVibrateEnabled(),
+                    soundEnabled = settingsRepository.isSoundEnabled(),
                     toastEnabled = settingsRepository.isToastEnabled(),
                     selectedLanguage = settingsRepository.getLanguage(),
                     selectedTheme = settingsRepository.getTheme()
@@ -341,6 +343,11 @@ class MainViewModel(
     fun setVibrateEnabled(enabled: Boolean) {
         settingsRepository.setVibrateEnabled(enabled)
         _uiState.update { it.copy(vibrateEnabled = enabled) }
+    }
+
+    fun setSoundEnabled(enabled: Boolean) {
+        settingsRepository.setSoundEnabled(enabled)
+        _uiState.update { it.copy(soundEnabled = enabled) }
     }
 
     fun setToastEnabled(enabled: Boolean) {
