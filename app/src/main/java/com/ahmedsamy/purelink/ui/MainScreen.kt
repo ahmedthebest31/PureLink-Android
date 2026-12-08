@@ -706,6 +706,8 @@ private fun DashboardTab(
         )
 
         Spacer(modifier = Modifier.height(24.dp))
+        // Extra clearance so the input card's bottom border is not clipped by the navigation bar.
+        Spacer(modifier = Modifier.height(12.dp))
     }
 }
 
@@ -1264,73 +1266,76 @@ private fun SettingsTab(
         )
 
         TerminalCard(modifier = Modifier.fillMaxWidth()) {
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .toggleable(
-                        value = isServiceEnabled,
-                        onValueChange = { onServiceClick() },
-                        role = Role.Switch
-                    ),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = stringResource(R.string.service_card_title),
-                        color = TextPrimary,
-                        fontWeight = FontWeight.Bold,
-                        fontFamily = FontFamily.Monospace,
-                        fontSize = 14.sp
-                    )
-                    Text(
-                        text = stringResource(R.string.service_card_subtitle),
-                        color = TextLighter,
-                        fontFamily = FontFamily.Monospace,
-                        fontSize = 11.sp
-                    )
-                }
-                Switch(
-                    checked = isServiceEnabled,
-                    onCheckedChange = null,
-                    colors = SwitchDefaults.colors(
-                        checkedThumbColor = MaterialTheme.colorScheme.primary,
-                        checkedTrackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)
-                    ),
-                    modifier = Modifier.clearAndSetSemantics { }
-                )
-            }
-            HorizontalDivider(color = DividerDark)
-            val batteryDesc = stringResource(R.string.setting_battery_title)
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .clickable(role = Role.Button) { onBatteryClick() }
-                    .padding(vertical = 12.dp)
-                    .semantics { contentDescription = batteryDesc },
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Column(modifier = Modifier.weight(1f)) {
-                    Text(
-                        text = batteryDesc,
-                        color = TextLighter,
-                        fontFamily = FontFamily.Monospace
-                    )
-                    Text(
-                        text = stringResource(
-                            if (isServiceEnabled) R.string.setting_battery_desc
-                            else R.string.setting_battery_hint
+            Column(modifier = Modifier.fillMaxWidth()) {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .toggleable(
+                            value = isServiceEnabled,
+                            onValueChange = { onServiceClick() },
+                            role = Role.Switch
+                        )
+                        .padding(vertical = 12.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = stringResource(R.string.service_card_title),
+                            color = TextPrimary,
+                            fontWeight = FontWeight.Bold,
+                            fontFamily = FontFamily.Monospace,
+                            fontSize = 14.sp
+                        )
+                        Text(
+                            text = stringResource(R.string.service_card_subtitle),
+                            color = TextLighter,
+                            fontFamily = FontFamily.Monospace,
+                            fontSize = 11.sp
+                        )
+                    }
+                    Switch(
+                        checked = isServiceEnabled,
+                        onCheckedChange = null,
+                        colors = SwitchDefaults.colors(
+                            checkedThumbColor = MaterialTheme.colorScheme.primary,
+                            checkedTrackColor = MaterialTheme.colorScheme.primary.copy(alpha = 0.5f)
                         ),
-                        color = TextMuted,
-                        fontFamily = FontFamily.Monospace,
-                        fontSize = 11.sp
+                        modifier = Modifier.clearAndSetSemantics { }
                     )
                 }
-                Text(
-                    text = ">",
-                    color = MaterialTheme.colorScheme.primary,
-                    fontFamily = FontFamily.Monospace,
-                    fontWeight = FontWeight.Bold
-                )
+                HorizontalDivider(color = DividerDark)
+                val batteryDesc = stringResource(R.string.setting_battery_title)
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable(role = Role.Button) { onBatteryClick() }
+                        .padding(vertical = 12.dp)
+                        .semantics { contentDescription = batteryDesc },
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            text = batteryDesc,
+                            color = TextLighter,
+                            fontFamily = FontFamily.Monospace
+                        )
+                        Text(
+                            text = stringResource(
+                                if (isServiceEnabled) R.string.setting_battery_desc
+                                else R.string.setting_battery_hint
+                            ),
+                            color = TextMuted,
+                            fontFamily = FontFamily.Monospace,
+                            fontSize = 11.sp
+                        )
+                    }
+                    Text(
+                        text = ">",
+                        color = MaterialTheme.colorScheme.primary,
+                        fontFamily = FontFamily.Monospace,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
             }
         }
 
