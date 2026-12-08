@@ -36,7 +36,7 @@ Note: Enabling this service is optional. If you prefer not to use it, you can ma
 
     <string name="section_system_power">SYSTEM_POWER</string>
     <string name="service_card_title">Accessibility Service</string>
-    <string name="service_card_subtitle">Enable Battery &amp; Access</string>
+    <string name="service_card_subtitle">Tap to enable monitoring</string>
     
     <string name="setting_unshorten">Unshorten URLs</string>
     <string name="setting_youtube_shorts">Convert YouTube Shorts</string>
@@ -202,4 +202,14 @@ Note: Enabling this service is optional. If you prefer not to use it, you can ma
     <string name="btn_rate">Rate App</string>
     <string name="btn_donate">Support Dev</string>
     <string name="btn_share">Share</string>
+
+    <!-- Accessibility prominent disclosure -->
+    <string name="disclosure_title">Before you turn on the service</string>
+    <string name="disclosure_body">PureLink uses Android\'s Accessibility Service for one purpose only: to read the text you copy, clean the links inside it, and run the smart commands you type.\n\nEverything happens on your device. PureLink does not collect, store or share what you copy, and it does not read your screen, your typing, or other apps\' content.\n\nInternet is used only when you enable link unshortening, to follow a shortened link to its real destination.\n\nYou can turn the service off at any time in Android Settings, and the app keeps working when you paste links into it manually.</string>
+    <string name="disclosure_agree">Agree and continue</string>
+    <string name="disclosure_decline">Not now</string>
+
+    <!-- Optional battery tweak -->
+    <string name="setting_battery_title">Battery optimisation</string>
+    <string name="setting_battery_desc">Optional. Opens Android settings if the system keeps stopping the service.</string>
 </resources>

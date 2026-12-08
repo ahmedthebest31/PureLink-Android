@@ -33,7 +33,7 @@
 
     <string name="section_system_power">طاقة النظام</string>
     <string name="service_card_title">خدمة إمكانية الوصول</string>
-    <string name="service_card_subtitle">تفعيل البطارية والوصول</string>
+    <string name="service_card_subtitle">اضغط لتمكين المراقبة</string>
 
     <string name="setting_unshorten">فك الروابط المختصرة</string>
     <string name="setting_youtube_shorts">تحويل YouTube Shorts</string>
@@ -207,4 +207,14 @@
     <string name="btn_rate">قيم التطبيق</string>
     <string name="btn_donate">ادعم المطور</string>
     <string name="btn_share">مشاركة</string>
+
+    <!-- Accessibility prominent disclosure -->
+    <string name="disclosure_title">قبل ما تشغّل الخدمة</string>
+    <string name="disclosure_body">PureLink بيستخدم خدمة إمكانية الوصول في أندرويد لغرض واحد بس: يقرأ النص اللي بتنسخه، ينضّف الروابط اللي فيه، وينفّذ الأوامر الذكية اللي بتكتبها.\n\nكل حاجة بتحصل على جهازك. PureLink مبيجمعش ومبيخزّنش ومبيشاركش اللي بتنسخه، ومبيقراش شاشتك ولا اللي بتكتبه ولا محتوى التطبيقات التانية.\n\nالإنترنت بيتستخدم بس لو شغّلت فك اختصار الروابط، عشان يتابع الرابط المختصر لآخره الحقيقي.\n\nتقدر تقفل الخدمة في أي وقت من إعدادات أندرويد، والتطبيق هيفضل شغال لو لصقت الروابط فيه بنفسك.</string>
+    <string name="disclosure_agree">أوافق وأكمل</string>
+    <string name="disclosure_decline">مش دلوقتي</string>
+
+    <!-- Optional battery tweak -->
+    <string name="setting_battery_title">تحسين البطارية</string>
+    <string name="setting_battery_desc">اختياري. بيفتح إعدادات أندرويد لو النظام بيوقف الخدمة.</string>
 </resources>
