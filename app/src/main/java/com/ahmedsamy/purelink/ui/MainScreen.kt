@@ -1316,7 +1316,10 @@ private fun SettingsTab(
                         fontFamily = FontFamily.Monospace
                     )
                     Text(
-                        text = stringResource(R.string.setting_battery_desc),
+                        text = stringResource(
+                            if (isServiceEnabled) R.string.setting_battery_desc
+                            else R.string.setting_battery_hint
+                        ),
                         color = TextMuted,
                         fontFamily = FontFamily.Monospace,
                         fontSize = 11.sp
