@@ -100,6 +100,7 @@
 
     <string name="clipboard_label">تم التنظيف بواسطة PureLink</string>
     <string name="checking_updates">جاري فحص التحديثات...</string>
+    <string name="share_target_label">PureLink</string>
     <string name="tile_service_label">مراقب Pure Link</string>
     <string name="tile_active">PureLink: شغال</string>
     <string name="tile_paused">PureLink: متوقف</string>

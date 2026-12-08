@@ -103,6 +103,7 @@ Note: Enabling this service is optional. If you prefer not to use it, you can ma
 
     <string name="clipboard_label">Cleaned by PureLink</string>
     <string name="checking_updates">Checking for updates...</string>
+    <string name="share_target_label">PureLink</string>
     <string name="tile_service_label">Pure Link Monitor</string>
     <string name="tile_active">PureLink: ON</string>
     <string name="tile_paused">PureLink: PAUSED</string>
