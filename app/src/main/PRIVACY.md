@@ -2,7 +2,7 @@
 
 **Last updated: February 12, 2026**
 
-Ahmed Samy developed the "Pure Link" app as an Open Source app. This SERVICE is provided by Ahmed Samy at no cost and is intended for use as is.
+Ahmed Samy El-khouly developed the "Pure Link" app as an Open Source app. This SERVICE is provided by Ahmed Samy El-khouly at no cost and is intended for use as is.
 
 **Information Collection and Use**
 
