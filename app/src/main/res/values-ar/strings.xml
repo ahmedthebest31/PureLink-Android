@@ -3,11 +3,8 @@
     <string name="app_name">Pure Link</string>
     <string name="service_desc">مراقب Pure Link لتنظيف الحافظة</string>
 
-    <string name="accessibility_title">تفعيل المراقبة</string>
-    <string name="accessibility_desc">لكي يقوم التطبيق بتنظيف الروابط تلقائياً في الخلفية (مثلاً من واتساب)، يجب تفعيل خدمة إمكانية الوصول.</string>
     <string name="accessibility_service_description">تقوم هذه الخدمة بمراقبة الحافظة لاكتشاف الروابط وتنظيفها من بارامترات التتبع والإعلانات والروابط الخبيثة تلقائياً دون الحاجة لفتح التطبيق. تعمل بصمت في الخلفية وتتوافق مع جميع التطبيقات.\n\nملاحظة خصوصية: الوصول للإنترنت ضروري فقط لحل الروابط المختصرة. التطبيق لا يسجل أو يخزن أو يشارك بياناتك الشخصية أو محتوى الحافظة مع أي طرف ثالث.\n\nملاحظة: تفعيل الخدمة اختياري. يمكنك لصق الروابط يدوياً في التطبيق لتنظيفها.</string>
 
-    <string name="ok">تفعيل الآن</string>
     <string name="cancel">لاحقاً</string>
     <string name="clean_link_action">تنظيف باستخدام Pure Link</string>
 
