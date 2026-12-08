@@ -52,12 +52,17 @@ class ClipboardService : AccessibilityService() {
     override fun onServiceConnected() {
         super.onServiceConnected()
         Log.d(TAG, "Service connected!")
-        clipboard = getSystemService(CLIPBOARD_SERVICE) as ClipboardManager
-        historyRepository = HistoryRepository(this)
-        clipboard.addPrimaryClipChangedListener(clipListener)
-        val prefs = getSharedPreferences("PureLinkPrefs", Context.MODE_PRIVATE)
-        if (!prefs.contains("monitoring_active")) {
-            prefs.edit { putBoolean("monitoring_active", true) }
+        try {
+            clipboard = getSystemService(CLIPBOARD_SERVICE) as ClipboardManager
+            historyRepository = HistoryRepository(this)
+            clipboard.addPrimaryClipChangedListener(clipListener)
+            val prefs = getSharedPreferences("PureLinkPrefs", Context.MODE_PRIVATE)
+            if (!prefs.contains("monitoring_active")) {
+                prefs.edit { putBoolean("monitoring_active", true) }
+            }
+        } catch (e: Exception) {
+            // A failed init in a system callback must not take the whole process down.
+            Log.e(TAG, "Failed to start clipboard monitoring", e)
         }
     }
 

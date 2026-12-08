@@ -3,6 +3,8 @@ package com.ahmedsamy.purelink
 import android.annotation.SuppressLint
 import android.app.AlertDialog
 import android.content.ClipboardManager
+import android.content.res.Configuration
+import android.graphics.Color
 import android.content.Intent
 import android.os.Bundle
 import android.os.PowerManager
@@ -13,13 +15,16 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.activity.compose.setContent
 import androidx.core.net.toUri
 import androidx.lifecycle.ViewModelProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import com.ahmedsamy.purelink.data.SettingsRepository
 import com.ahmedsamy.purelink.ui.MainScreen
 import com.ahmedsamy.purelink.ui.theme.PureLinkTheme
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.os.LocaleListCompat
 
+import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.NetworkType
@@ -38,7 +43,7 @@ class MainActivity : AppCompatActivity() {
         val prefs = getSharedPreferences("PureLinkPrefs", Context.MODE_PRIVATE)
 
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+        applySystemBarStyle(SettingsRepository(applicationContext).getTheme())
         
         // Schedule Background Updates
         setupPeriodicUpdates()
@@ -51,6 +56,9 @@ class MainActivity : AppCompatActivity() {
 
         setContent {
             val uiState by viewModel.uiState.collectAsState()
+            LaunchedEffect(uiState.selectedTheme) {
+                applySystemBarStyle(uiState.selectedTheme)
+            }
             PureLinkTheme(theme = uiState.selectedTheme) {
                 MainScreen(
                     viewModel = viewModel,
@@ -164,6 +172,29 @@ class MainActivity : AppCompatActivity() {
         } catch (_: Exception) {
             Toast.makeText(this, getString(R.string.toast_telegram_unavailable), Toast.LENGTH_SHORT).show()
         }
+    }
+
+    /**
+     * Keeps the status and navigation bar icons readable on all seven themes.
+     *
+     * enableEdgeToEdge() with no arguments follows the system dark mode, which says nothing about
+     * the theme chosen inside the app: a dark theme on a light-mode phone used to get dark icons
+     * on a dark bar. This re-applies the style whenever the selected theme changes.
+     */
+    private fun applySystemBarStyle(theme: String) {
+        val style = if (isLightTheme(theme)) {
+            SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
+        } else {
+            SystemBarStyle.dark(Color.TRANSPARENT)
+        }
+        enableEdgeToEdge(statusBarStyle = style, navigationBarStyle = style)
+    }
+
+    private fun isLightTheme(theme: String): Boolean = when (theme) {
+        "light", "high_contrast" -> true
+        "system" -> (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) !=
+                Configuration.UI_MODE_NIGHT_YES
+        else -> false
     }
 
 }
