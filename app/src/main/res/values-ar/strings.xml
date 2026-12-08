@@ -80,7 +80,6 @@
     <!-- Menu Items -->
     <string name="menu_social">أدوات التواصل</string>
     <string name="menu_dev">أدوات المطور</string>
-    <string name="menu_about">عن التطبيق</string>
     <string name="menu_whatsapp">فتح في واتساب</string>
     <string name="menu_telegram">فتح في تلغرام</string>
     <string name="menu_base64_encode">تشفير Base64</string>
@@ -163,8 +162,6 @@
     <string name="lang_english">English</string>
     <string name="lang_arabic">العربية</string>
 
-    <string name="about_title">عن التطبيق</string>
-    <string name="about_message">PureLink v4.0.0\n\nأحمد سامي\nahmedthebest31@gmail.com\nhttps://github.com/ahmedthebest31\n\nأداة مفتوحة المصدر لتنظيف روابط التتبع والحفاظ على الخصوصية. صممت خصيصاً للمكفوفين وبُنيت باستخدام Jetpack Compose.</string>
     <string name="btn_ok">حسناً</string>
     <string name="btn_copy">نسخ</string>
     <string name="btn_clear">مسح</string>

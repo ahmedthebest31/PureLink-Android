@@ -79,7 +79,6 @@ Note: Enabling this service is optional. Without it you can paste links into the
     <!-- Menu Items -->
     <string name="menu_social">Social Tools</string>
     <string name="menu_dev">Dev Tools</string>
-    <string name="menu_about">About</string>
     <string name="menu_whatsapp">Open as WhatsApp</string>
     <string name="menu_telegram">Open as Telegram</string>
     <string name="menu_base64_encode">Base64 Encode</string>
@@ -154,8 +153,6 @@ Note: Enabling this service is optional. Without it you can paste links into the
     <string name="lang_english">English</string>
     <string name="lang_arabic">العربية</string>
     
-    <string name="about_title">About</string>
-    <string name="about_message">PureLink v4.0.0\n\nAhmed Samy\nahmedthebest31@gmail.com\nhttps://github.com/ahmedthebest31\n\nA privacy-focused, open-source URL sanitizer designed for the blind community. Built with Jetpack Compose.</string>
     <string name="btn_ok">OK</string>
     <string name="btn_copy">COPY</string>
     <string name="btn_clear">CLEAR</string>
