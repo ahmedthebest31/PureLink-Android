@@ -233,4 +233,12 @@
     <string name="btn_url_decode">فك ترميز URL</string>
     <string name="toast_no_input">اكتب نص الأول</string>
     <string name="toast_url_invalid">ترميز URL غير صحيح</string>
+
+    <!-- Direct Link (CloudBoost) -->
+    <string name="setting_direct_link">Direct Link (تحويل روابط المشاركة تلقائيًا)</string>
+    <string name="btn_direct_link">Direct Link</string>
+    <string name="smart_cmd_direct">يحوّل رابط مشاركة من Drive أو Dropbox أو OneDrive لرابط تحميل مباشر</string>
+    <string name="toast_smart_direct">تم إنشاء رابط مباشر</string>
+    <string name="toast_smart_direct_failed">مفيش رابط مباشر معروف للرابط ده</string>
+    <string name="toast_direct_unsupported">الرابط ده مش من خدمة مدعومة</string>
 </resources>

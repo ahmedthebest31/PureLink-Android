@@ -16,6 +16,7 @@ import androidx.lifecycle.viewModelScope
 import com.ahmedsamy.purelink.data.HistoryItem
 import com.ahmedsamy.purelink.data.HistoryRepository
 import com.ahmedsamy.purelink.data.SettingsRepository
+import com.ahmedsamy.purelink.utils.CloudBoost
 import com.ahmedsamy.purelink.utils.DevTools
 import com.ahmedsamy.purelink.utils.UrlCleaner
 import java.util.UUID
@@ -35,6 +36,7 @@ data class MainUiState(
         val isServiceEnabled: Boolean = false,
         val unshortenEnabled: Boolean = false,
         val youtubeShortsEnabled: Boolean = true,
+        val cloudBoostEnabled: Boolean = false,
         val smartCommandsEnabled: Boolean = false,
         val ignoreList: Set<String> = emptySet(),
         val vibrateEnabled: Boolean = true,
@@ -154,6 +156,7 @@ class MainViewModel(
                     filterCount = UrlCleaner.getFilterCount(),
                     unshortenEnabled = settingsRepository.isUnshortenEnabled(),
                     youtubeShortsEnabled = settingsRepository.isYoutubeShortsEnabled(),
+                    cloudBoostEnabled = settingsRepository.isCloudBoostEnabled(),
                     smartCommandsEnabled = settingsRepository.isSmartCommandsEnabled(),
                     ignoreList = settingsRepository.getIgnoreList(),
                     vibrateEnabled = settingsRepository.isVibrateEnabled(),
@@ -213,7 +216,13 @@ class MainViewModel(
 
         viewModelScope.launch {
             try {
-                val result = UrlCleaner.processText(text, _uiState.value.unshortenEnabled, _uiState.value.youtubeShortsEnabled, _uiState.value.ignoreList)
+                val result = UrlCleaner.processText(
+                    text,
+                    _uiState.value.unshortenEnabled,
+                    _uiState.value.youtubeShortsEnabled,
+                    _uiState.value.ignoreList,
+                    _uiState.value.cloudBoostEnabled
+                )
                 finalizeClean(result, text)
             } catch (e: Exception) {
                 e.printStackTrace()
@@ -274,6 +283,11 @@ class MainViewModel(
     fun setUnshortenEnabled(enabled: Boolean) {
         settingsRepository.setUnshortenEnabled(enabled)
         _uiState.update { it.copy(unshortenEnabled = enabled) }
+    }
+
+    fun setCloudBoostEnabled(enabled: Boolean) {
+        settingsRepository.setCloudBoostEnabled(enabled)
+        _uiState.update { it.copy(cloudBoostEnabled = enabled) }
     }
 
     fun setYoutubeShortsEnabled(enabled: Boolean) {
@@ -389,11 +403,36 @@ class MainViewModel(
 
     fun urlDecodeInput() = runTextTool(R.string.toast_url_invalid) { DevTools.urlDecode(it) }
 
+    /** Direct Link: rewrites a supported cloud share link into a download link, on device only. */
+    fun convertDirectLink() {
+        val text = _uiState.value.inputText.trim()
+        if (text.isEmpty()) {
+            showToast(ToastMessage.Resource(R.string.toast_no_input))
+            return
+        }
+        val boosted = try {
+            CloudBoost.boost(text)
+        } catch (e: Exception) {
+            null
+        }
+        if (boosted.isNullOrEmpty()) {
+            showToast(ToastMessage.Resource(R.string.toast_direct_unsupported))
+            return
+        }
+        publishToolOutput(boosted)
+    }
+
     fun handleIncomingText(text: String?) {
         if (!text.isNullOrEmpty()) {
             viewModelScope.launch {
                 try {
-                    val result = UrlCleaner.processText(text, settingsRepository.isUnshortenEnabled(), settingsRepository.isYoutubeShortsEnabled(), settingsRepository.getIgnoreList())
+                    val result = UrlCleaner.processText(
+                        text,
+                        settingsRepository.isUnshortenEnabled(),
+                        settingsRepository.isYoutubeShortsEnabled(),
+                        settingsRepository.getIgnoreList(),
+                        settingsRepository.isCloudBoostEnabled()
+                    )
                     finalizeClean(result, text)
                 } catch (e: Exception) {
                     e.printStackTrace()

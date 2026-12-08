@@ -40,9 +40,10 @@ class ShareActivity : AppCompatActivity() {
                 val unshortenEnabled = settingsRepo.isUnshortenEnabled()
                 val youtubeShortsEnabled = settingsRepo.isYoutubeShortsEnabled()
                 val ignoreList = settingsRepo.getIgnoreList()
+                val cloudBoostEnabled = settingsRepo.isCloudBoostEnabled()
                 
                 // Clean, Unshorten, and Convert Shorts
-                val result = UrlCleaner.processText(text, unshortenEnabled, youtubeShortsEnabled, ignoreList)
+                val result = UrlCleaner.processText(text, unshortenEnabled, youtubeShortsEnabled, ignoreList, cloudBoostEnabled)
                 val cleaned = result.resultText
                 
                 // Save to history if changed

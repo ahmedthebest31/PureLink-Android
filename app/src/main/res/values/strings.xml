@@ -228,4 +228,12 @@ Note: Enabling this service is optional. If you prefer not to use it, you can ma
     <string name="btn_url_decode">URL Decode</string>
     <string name="toast_no_input">Enter text first</string>
     <string name="toast_url_invalid">Invalid URL encoding</string>
+
+    <!-- Direct Link (CloudBoost) -->
+    <string name="setting_direct_link">Direct Link (auto-convert share links)</string>
+    <string name="btn_direct_link">Direct Link</string>
+    <string name="smart_cmd_direct">Turn a Drive, Dropbox or OneDrive share link into a direct download link</string>
+    <string name="toast_smart_direct">Direct link created</string>
+    <string name="toast_smart_direct_failed">No known direct link for this URL</string>
+    <string name="toast_direct_unsupported">Not a supported share link</string>
 </resources>

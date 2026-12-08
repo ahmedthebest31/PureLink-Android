@@ -64,6 +64,14 @@ class SettingsRepository(context: Context) {
         prefs.edit { putString("ignore_list", domains.joinToString(",")) }
     }
 
+    fun isCloudBoostEnabled(): Boolean {
+        return prefs.getBoolean("cloud_boost", false)
+    }
+
+    fun setCloudBoostEnabled(enabled: Boolean) {
+        prefs.edit { putBoolean("cloud_boost", enabled) }
+    }
+
     fun isSmartCommandsEnabled(): Boolean {
         return prefs.getBoolean("smart_commands", false)
     }

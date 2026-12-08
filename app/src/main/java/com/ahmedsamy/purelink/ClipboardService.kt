@@ -140,7 +140,8 @@ class ClipboardService : AccessibilityService() {
                 val youtubeShortsEnabled = prefs.getBoolean("youtube_shorts", true)
                 val ignoreListRaw = prefs.getString("ignore_list", "") ?: ""
                 val ignoreList = if (ignoreListRaw.isBlank()) emptySet() else ignoreListRaw.split(",").map { it.trim().lowercase() }.filter { it.isNotEmpty() }.toSet()
-                val result = UrlCleaner.processText(text, unshortenEnabled, youtubeShortsEnabled, ignoreList)
+                val cloudBoostEnabled = prefs.getBoolean("cloud_boost", false)
+                val result = UrlCleaner.processText(text, unshortenEnabled, youtubeShortsEnabled, ignoreList, cloudBoostEnabled)
                 val cleaned = result.resultText
 
                 if (cleaned != text) {

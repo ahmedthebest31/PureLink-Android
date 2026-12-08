@@ -146,7 +146,13 @@ object UrlCleaner {
      * Processes the text: finds URLs, optionally unshortens them, converts YouTube Shorts,
      * and cleans them. Handles mixed text with multiple URLs.
      */
-    suspend fun processText(text: String, unshorten: Boolean, convertShorts: Boolean = false, ignoreList: Set<String> = emptySet()): ProcessingResult = withContext(Dispatchers.IO) {
+    suspend fun processText(
+        text: String,
+        unshorten: Boolean,
+        convertShorts: Boolean = false,
+        ignoreList: Set<String> = emptySet(),
+        cloudBoost: Boolean = false
+    ): ProcessingResult = withContext(Dispatchers.IO) {
         val matches = URL_EXTRACTOR_REGEX.findAll(text).toList()
         if (matches.isEmpty()) return@withContext ProcessingResult(text, 0, 0)
 
@@ -185,11 +191,14 @@ object UrlCleaner {
             }
             
             val cleaned = cleanSingleUrl(currentUrl, currentParamsRegex)
-            if (cleaned != currentUrl || wasUnshortened) {
-                if (cleaned != currentUrl) globalCleanCount++
+            // CloudBoost runs last, exactly like the Go core: strip the tracking parameters first,
+            // then turn a cloud share link into a direct download link.
+            val boosted = if (cloudBoost) CloudBoost.boost(cleaned) ?: cleaned else cleaned
+            if (boosted != currentUrl || wasUnshortened) {
+                if (boosted != currentUrl) globalCleanCount++
             }
-            
-            urlMap[url] = cleaned
+
+            urlMap[url] = boosted
         }
 
         val finalResult = URL_EXTRACTOR_REGEX.replace(text) { match ->
