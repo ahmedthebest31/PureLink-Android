@@ -147,6 +147,7 @@ Note: Enabling this service is optional. Without it you can paste links into the
     <string name="service_enable_prompt">Enable \'PureLink\' Service</string>
     <string name="service_already_running">Service is already Running ✅</string>
     <string name="battery_opt_unavailable">Battery optimization not available</string>
+    <string name="toast_error">Something went wrong: %1$s</string>
     <string name="toast_copied">Copied to clipboard</string>
     <string name="toast_open_failed">Could not open URL</string>
     <string name="lang_system">System Default</string>

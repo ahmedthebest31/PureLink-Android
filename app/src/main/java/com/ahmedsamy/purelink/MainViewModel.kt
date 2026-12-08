@@ -183,7 +183,12 @@ class MainViewModel(
 
     private fun loadHistory() {
         viewModelScope.launch {
-            _historyList.value = historyRepository.getRecentHistory()
+            // A damaged or unreadable history database must not take the app down.
+            try {
+                _historyList.value = historyRepository.getRecentHistory()
+            } catch (e: Exception) {
+                _historyList.value = emptyList()
+            }
         }
     }
 
@@ -229,7 +234,7 @@ class MainViewModel(
             } catch (e: Exception) {
                 e.printStackTrace()
                 _uiState.update { it.copy(isResolving = false) }
-                showToast(ToastMessage.Literal("Error: ${e.message}"))
+                showToast(ToastMessage.Resource(R.string.toast_error, listOf(e.message ?: "")))
             }
         }
     }
@@ -443,7 +448,7 @@ class MainViewModel(
                     finalizeClean(result, text)
                 } catch (e: Exception) {
                     e.printStackTrace()
-                    showToast(ToastMessage.Literal("Error: ${e.message}"))
+                    showToast(ToastMessage.Resource(R.string.toast_error, listOf(e.message ?: "")))
                 }
             }
         }

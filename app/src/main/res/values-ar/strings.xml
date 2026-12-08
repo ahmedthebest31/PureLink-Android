@@ -156,6 +156,7 @@
     <string name="service_enable_prompt">تفعيل خدمة PureLink</string>
     <string name="service_already_running">الخدمة تعمل بالفعل ✅</string>
     <string name="battery_opt_unavailable">تحسين البطارية غير متاح</string>
+    <string name="toast_error">حصل خطأ: %1$s</string>
     <string name="toast_copied">تم النسخ</string>
     <string name="toast_open_failed">تعذر فتح الرابط</string>
     <string name="lang_system">إعدادات النظام</string>
