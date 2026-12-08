@@ -650,6 +650,8 @@ private fun DashboardTab(
             onClearInput = onClearInput,
             showClearButton = true
         )
+
+        Spacer(modifier = Modifier.height(24.dp))
     }
 }
 
@@ -917,7 +919,7 @@ private fun ToolsTab(
                 )
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
-                    text = if (outputText.isEmpty()) stringResource(R.string.input_hint) else outputText,
+                    text = if (outputText.isEmpty()) stringResource(R.string.output_hint) else outputText,
                     color = if (outputText.isEmpty()) TextHint else MaterialTheme.colorScheme.primary,
                     fontFamily = FontFamily.Monospace,
                     fontSize = 13.sp,
@@ -1029,7 +1031,8 @@ private fun ToolsTab(
                     text = stringResource(R.string.btn_b64e),
                     color = ButtonLabel,
                     fontFamily = FontFamily.Monospace,
-                    fontSize = 12.sp
+                    fontSize = 12.sp,
+                    maxLines = 1
                 )
             }
             Button(
@@ -1048,9 +1051,15 @@ private fun ToolsTab(
                     text = stringResource(R.string.btn_b64d),
                     color = ButtonSecondaryLabel,
                     fontFamily = FontFamily.Monospace,
-                    fontSize = 12.sp
+                    fontSize = 12.sp,
+                    maxLines = 1
                 )
             }
+        }
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        Row(modifier = Modifier.fillMaxWidth()) {
             Button(
                 onClick = onGenerateUuid,
                 modifier = Modifier.weight(1f),
@@ -1067,10 +1076,13 @@ private fun ToolsTab(
                     text = stringResource(R.string.btn_uuid),
                     color = ButtonInactiveLabel,
                     fontFamily = FontFamily.Monospace,
-                    fontSize = 12.sp
+                    fontSize = 12.sp,
+                    maxLines = 1
                 )
             }
         }
+
+        Spacer(modifier = Modifier.height(24.dp))
     }
 }
 
@@ -1310,7 +1322,7 @@ private fun SettingsTab(
                     Icon(
                         imageVector = Icons.Filled.Sync,
                         contentDescription = null,
-                        tint = TextSecondary,
+                        tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(18.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
@@ -1342,7 +1354,7 @@ private fun SettingsTab(
                     Icon(
                         imageVector = Icons.Filled.Code,
                         contentDescription = null,
-                        tint = TextSecondary,
+                        tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(18.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
@@ -1374,7 +1386,7 @@ private fun SettingsTab(
                     Icon(
                         imageVector = Icons.Filled.Star,
                         contentDescription = null,
-                        tint = TextSecondary,
+                        tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(18.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
@@ -1406,7 +1418,7 @@ private fun SettingsTab(
                     Icon(
                         imageVector = Icons.Filled.Share,
                         contentDescription = null,
-                        tint = TextSecondary,
+                        tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(18.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))
@@ -1438,7 +1450,7 @@ private fun SettingsTab(
                     Icon(
                         imageVector = Icons.Filled.Favorite,
                         contentDescription = null,
-                        tint = TextSecondary,
+                        tint = MaterialTheme.colorScheme.primary,
                         modifier = Modifier.size(18.dp)
                     )
                     Spacer(modifier = Modifier.width(8.dp))

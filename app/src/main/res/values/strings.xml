@@ -28,6 +28,7 @@ Note: Enabling this service is optional. If you prefer not to use it, you can ma
     <string name="btn_resume">RESUME</string>
 
     <string name="input_hint">Paste Input here...</string>
+    <string name="output_hint">Output will appear here...</string>
     <string name="btn_paste">PASTE</string>
     <string name="btn_execute">EXECUTE</string>
     <string name="btn_resolving">RESOLVING...</string>
