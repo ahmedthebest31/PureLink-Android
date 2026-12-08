@@ -41,7 +41,7 @@ data class MainUiState(
         val isResolving: Boolean = false,
         val toastMessage: ToastMessage? = null,
         val updateStatus: UpdateStatus = UpdateStatus.IDLE,
-        val showOnboardingAlert: Boolean = false,
+        val showWelcome: Boolean = false,
         val showAccessibilityDisclosure: Boolean = false,
         val showSmartCommandsHelp: Boolean = false,
         val selectedLanguage: String = "",
@@ -91,7 +91,7 @@ class MainViewModel(
         loadInitialState()
         applyInitialLocale()
         loadHistory()
-        checkOnboarding()
+        checkWelcome()
         checkFeedbackDialogs()
         viewModelScope.launch {
              UrlCleaner.reloadRules(context)
@@ -107,14 +107,14 @@ class MainViewModel(
         }
     }
     
-    private fun checkOnboarding() {
+    private fun checkWelcome() {
         val hasSeen = settingsRepository.hasSeenOnboarding()
-        _uiState.update { it.copy(showOnboardingAlert = !hasSeen) }
+        _uiState.update { it.copy(showWelcome = !hasSeen) }
     }
 
-    fun markOnboardingSeen() {
+    fun markWelcomeSeen() {
         settingsRepository.setOnboardingSeen()
-        _uiState.update { it.copy(showOnboardingAlert = false) }
+        _uiState.update { it.copy(showWelcome = false) }
     }
 
     /** The service is only requested after the user reads and accepts the prominent disclosure. */

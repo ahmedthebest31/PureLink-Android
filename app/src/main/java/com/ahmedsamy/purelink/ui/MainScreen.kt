@@ -28,6 +28,7 @@ import androidx.compose.foundation.ScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.Send
@@ -123,7 +124,7 @@ import com.ahmedsamy.purelink.utils.FeedbackUtils
 import com.ahmedsamy.purelink.utils.SafeResources
 
 enum class Screen {
-    HOME, HISTORY, IGNORE_LIST
+    HOME, HISTORY, IGNORE_LIST, WELCOME
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -207,36 +208,6 @@ fun MainScreen(
             )
         }
         else -> {}
-    }
-
-    if (!uiState.isServiceEnabled && uiState.showOnboardingAlert) {
-        AlertDialog(
-            onDismissRequest = { viewModel.markOnboardingSeen() },
-            title = { Text(text = stringResource(R.string.accessibility_title), fontFamily = FontFamily.Monospace, color = TextPrimary) },
-            text = { Text(stringResource(R.string.accessibility_desc), color = TextPrimary) },
-            confirmButton = {
-                Button(
-                    onClick = {
-                        FeedbackUtils.performHapticFeedback(context)
-                        viewModel.markOnboardingSeen()
-                        onServiceClick()
-                    },
-                    colors = ButtonDefaults.buttonColors(containerColor = ButtonActive)
-                ) {
-                    Text(stringResource(R.string.ok), color = ButtonLabel)
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = {
-                    FeedbackUtils.performHapticFeedback(context)
-                    viewModel.markOnboardingSeen()
-                }) {
-                    Text(stringResource(R.string.cancel), color = TextSecondary)
-                }
-            },
-            containerColor = TerminalCardBackground,
-            textContentColor = TextPrimary
-        )
     }
 
     if (uiState.showAccessibilityDisclosure) {
@@ -341,7 +312,38 @@ fun MainScreen(
         )
     }
 
-    if (currentScreen == Screen.IGNORE_LIST) {
+    if (uiState.showWelcome) {
+        WelcomeScreen(
+            showBack = false,
+            onBack = {},
+            onStart = {
+                FeedbackUtils.performHapticFeedback(context)
+                viewModel.markWelcomeSeen()
+            },
+            onEnableService = {
+                FeedbackUtils.performHapticFeedback(context)
+                viewModel.markWelcomeSeen()
+                viewModel.requestAccessibilityDisclosure()
+            }
+        )
+    } else if (currentScreen == Screen.WELCOME) {
+        WelcomeScreen(
+            showBack = true,
+            onBack = {
+                FeedbackUtils.performHapticFeedback(context)
+                currentScreen = Screen.HOME
+            },
+            onStart = {
+                FeedbackUtils.performHapticFeedback(context)
+                currentScreen = Screen.HOME
+            },
+            onEnableService = {
+                FeedbackUtils.performHapticFeedback(context)
+                currentScreen = Screen.HOME
+                viewModel.requestAccessibilityDisclosure()
+            }
+        )
+    } else if (currentScreen == Screen.IGNORE_LIST) {
         IgnoreListScreen(
             viewModel = viewModel,
             onBackClick = {
@@ -487,6 +489,10 @@ fun MainScreen(
                         onBatteryClick = {
                             FeedbackUtils.performHapticFeedback(context)
                             onBatteryClick()
+                        },
+                        onAppGuideClick = {
+                            FeedbackUtils.performHapticFeedback(context)
+                            currentScreen = Screen.WELCOME
                         },
                         onUnshortenChange = {
                             FeedbackUtils.performHapticFeedback(context)
@@ -1127,6 +1133,7 @@ private fun SettingsTab(
     selectedTheme: String,
     onServiceClick: () -> Unit,
     onBatteryClick: () -> Unit,
+    onAppGuideClick: () -> Unit,
     onUnshortenChange: (Boolean) -> Unit,
     onYoutubeShortsChange: (Boolean) -> Unit,
     onSmartCommandsChange: (Boolean) -> Unit,
@@ -1387,6 +1394,38 @@ private fun SettingsTab(
                     Spacer(modifier = Modifier.width(8.dp))
                     Text(
                         text = updateDesc,
+                        color = TextLighter,
+                        fontFamily = FontFamily.Monospace,
+                        fontWeight = FontWeight.Bold,
+                        textAlign = TextAlign.Center,
+                        modifier = Modifier.weight(1f)
+                    )
+                    Text(
+                        text = ">",
+                        color = MaterialTheme.colorScheme.primary,
+                        fontFamily = FontFamily.Monospace,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+                HorizontalDivider(color = DividerDark)
+                val guideDesc = stringResource(R.string.setting_app_guide)
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable(role = Role.Button) { onAppGuideClick() }
+                        .padding(horizontal = 8.dp, vertical = 14.dp)
+                        .semantics { contentDescription = guideDesc },
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.Build,
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.primary,
+                        modifier = Modifier.size(18.dp)
+                    )
+                    Spacer(modifier = Modifier.width(8.dp))
+                    Text(
+                        text = guideDesc,
                         color = TextLighter,
                         fontFamily = FontFamily.Monospace,
                         fontWeight = FontWeight.Bold,
@@ -1761,4 +1800,122 @@ private fun AccessibilityDisclosureDialog(
         containerColor = TerminalCardBackground,
         textContentColor = TextPrimary
     )
+}
+
+@Composable
+private fun WelcomeStep(number: String, title: String, body: String) {
+    Row(modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp)) {
+        Text(
+            text = number,
+            color = MaterialTheme.colorScheme.primary,
+            fontFamily = FontFamily.Monospace,
+            fontWeight = FontWeight.Bold,
+            fontSize = 18.sp,
+            modifier = Modifier.width(28.dp)
+        )
+        Column {
+            Text(
+                text = title,
+                color = TextPrimary,
+                fontFamily = FontFamily.Monospace,
+                fontWeight = FontWeight.Bold,
+                fontSize = 14.sp
+            )
+            Spacer(modifier = Modifier.height(4.dp))
+            Text(
+                text = body,
+                color = TextSecondary,
+                fontFamily = FontFamily.Monospace,
+                fontSize = 12.sp
+            )
+        }
+    }
+}
+
+/**
+ * The single-page guide. Shown on first launch, and again from Settings > App Guide.
+ */
+@Composable
+private fun WelcomeScreen(
+    showBack: Boolean,
+    onBack: () -> Unit,
+    onStart: () -> Unit,
+    onEnableService: () -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(MaterialTheme.colorScheme.background)
+            .verticalScroll(rememberScrollState())
+            .padding(24.dp)
+    ) {
+        if (showBack) {
+            TextButton(onClick = onBack) {
+                Text(
+                    text = stringResource(R.string.btn_back),
+                    color = TextSecondary,
+                    fontFamily = FontFamily.Monospace
+                )
+            }
+        }
+        Text(
+            text = stringResource(R.string.welcome_title),
+            color = MaterialTheme.colorScheme.primary,
+            fontFamily = FontFamily.Monospace,
+            fontWeight = FontWeight.Bold,
+            fontSize = 22.sp
+        )
+        Spacer(modifier = Modifier.height(8.dp))
+        Text(
+            text = stringResource(R.string.welcome_intro),
+            color = TextPrimary,
+            fontFamily = FontFamily.Monospace,
+            fontSize = 13.sp
+        )
+        Spacer(modifier = Modifier.height(16.dp))
+
+        WelcomeStep(
+            number = "1",
+            title = stringResource(R.string.welcome_step1_title),
+            body = stringResource(R.string.welcome_step1_body)
+        )
+        WelcomeStep(
+            number = "2",
+            title = stringResource(R.string.welcome_step2_title),
+            body = stringResource(R.string.welcome_step2_body)
+        )
+        WelcomeStep(
+            number = "3",
+            title = stringResource(R.string.welcome_step3_title),
+            body = stringResource(R.string.welcome_step3_body)
+        )
+
+        Spacer(modifier = Modifier.height(24.dp))
+
+        Button(
+            onClick = onStart,
+            modifier = Modifier.fillMaxWidth(),
+            colors = ButtonDefaults.buttonColors(containerColor = ButtonActive)
+        ) {
+            Text(
+                text = stringResource(R.string.btn_get_started),
+                color = ButtonLabel,
+                fontFamily = FontFamily.Monospace
+            )
+        }
+        Spacer(modifier = Modifier.height(8.dp))
+        Button(
+            onClick = onEnableService,
+            modifier = Modifier.fillMaxWidth(),
+            colors = ButtonDefaults.buttonColors(containerColor = ButtonSecondary)
+        ) {
+            Text(
+                text = stringResource(R.string.btn_enable_auto),
+                color = ButtonSecondaryLabel,
+                fontFamily = FontFamily.Monospace,
+                fontSize = 12.sp,
+                maxLines = 1
+            )
+        }
+    }
 }
