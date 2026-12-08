@@ -25,6 +25,7 @@
     <string name="btn_resume">استئناف</string>
 
     <string name="input_hint">ألصق الرابط هنا...</string>
+    <string name="output_hint">ستظهر النتيجة هنا...</string>
     <string name="btn_paste">لصق</string>
     <string name="btn_execute">تنظيف</string>
     <string name="btn_resolving">جاري المعالجة...</string>
