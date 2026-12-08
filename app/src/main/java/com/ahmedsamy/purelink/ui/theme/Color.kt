@@ -48,7 +48,7 @@ val MonokaiYellow = Color(0xFFE6DB74)
 val MonokaiBackground = Color(0xFF272822)
 val MonokaiTextPrimary = Color(0xFFF8F8F2)
 val MonokaiTextSecondary = Color(0xFFA0A08F)
-val MonokaiTextMuted = Color(0xFF91917F)
+val MonokaiTextMuted = Color(0xFF9E9E8A)
 val MonokaiTextLight = Color(0xFFF1F1E6)
 val MonokaiTextLighter = Color(0xFFCDCDBD)
 val MonokaiButtonInactive = Color(0xFF3A3D32)
@@ -81,7 +81,7 @@ val HCDivider = Color(0xFF000000)
 val HCCardBorder = Color(0xFF000000)
 val HCButtonActive = Color(0xFF000000)
 val HCButtonInactive = Color(0xFF888888)
-val HCButtonSecondary = Color(0xFF666666)
+val HCButtonSecondary = Color(0xFF444444)
 
 // -- Theme-aware semantic colors (follow the active theme) --
 val TerminalGreen: Color
