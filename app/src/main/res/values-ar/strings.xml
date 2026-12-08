@@ -217,4 +217,17 @@
     <!-- Optional battery tweak -->
     <string name="setting_battery_title">تحسين البطارية</string>
     <string name="setting_battery_desc">اختياري. بيفتح إعدادات أندرويد لو النظام بيوقف الخدمة.</string>
+
+    <!-- Welcome guide -->
+    <string name="welcome_title">أهلاً بك في PureLink</string>
+    <string name="welcome_intro">PureLink بيشيل بارامترات التتبع وينضّف روابطك. ثلاث خطوات سريعة:</string>
+    <string name="welcome_step1_title">نظّف يدويًا</string>
+    <string name="welcome_step1_body">الصق أي رابط في الشاشة الرئيسية واضغط EXECUTE. الرابط النضيف بيتنسخ لك تلقائيًا.</string>
+    <string name="welcome_step2_title">نظّف تلقائيًا</string>
+    <string name="welcome_step2_body">شغّل خدمة إمكانية الوصول، وكل رابط بتنسخه بيتنضف في الخلفية من غير ما تفتح التطبيق.</string>
+    <string name="welcome_step3_title">الأوامر الذكية</string>
+    <string name="welcome_step3_body">انسخ أمر زي /uuid أو /b64e نص وPureLink ينفذه لك.</string>
+    <string name="btn_get_started">ابدأ</string>
+    <string name="btn_enable_auto">تمكين التنظيف التلقائي</string>
+    <string name="setting_app_guide">دليل الاستخدام</string>
 </resources>

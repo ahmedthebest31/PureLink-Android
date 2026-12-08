@@ -212,4 +212,17 @@ Note: Enabling this service is optional. If you prefer not to use it, you can ma
     <!-- Optional battery tweak -->
     <string name="setting_battery_title">Battery optimisation</string>
     <string name="setting_battery_desc">Optional. Opens Android settings if the system keeps stopping the service.</string>
+
+    <!-- Welcome guide -->
+    <string name="welcome_title">Welcome to PureLink</string>
+    <string name="welcome_intro">PureLink strips tracking parameters and cleans your links. Three quick steps:</string>
+    <string name="welcome_step1_title">Clean by hand</string>
+    <string name="welcome_step1_body">Paste any link into the Dashboard and tap EXECUTE. The cleaned link is copied for you.</string>
+    <string name="welcome_step2_title">Clean automatically</string>
+    <string name="welcome_step2_body">Turn on the Accessibility Service and every link you copy is cleaned in the background, without opening the app.</string>
+    <string name="welcome_step3_title">Smart Commands</string>
+    <string name="welcome_step3_body">Copy a command like /uuid or /b64e text and PureLink runs it for you.</string>
+    <string name="btn_get_started">Get started</string>
+    <string name="btn_enable_auto">Enable automatic cleaning</string>
+    <string name="setting_app_guide">App Guide</string>
 </resources>
