@@ -209,15 +209,29 @@ object UrlCleaner {
     }
 
     /**
+     * PureLink only talks over https. A pasted http:// link or an http:// redirect target is
+     * upgraded before it is used, so no hop is ever opened in the clear.
+     */
+    private fun httpsOnly(url: String): String {
+        val trimmed = url.trim()
+        return when {
+            trimmed.startsWith("https://", ignoreCase = true) -> trimmed
+            trimmed.startsWith("http://", ignoreCase = true) -> "https://" + trimmed.substring(7)
+            trimmed.startsWith("//") -> "https:$trimmed"
+            else -> "https://$trimmed"
+        }
+    }
+
+    /**
      * Resolves shortened URLs (e.g., bit.ly) to their destination by following
-     * the full redirect chain. Suspend function for background execution.
+     * the full redirect chain over https only. Suspend function for background execution.
      */
     suspend fun resolveUrl(shortUrl: String): String = withContext(Dispatchers.IO) {
         val maxRedirects = 10
+        // Upgrade before the first connection: a plain http:// link is never requested in the clear.
+        var currentUrl = httpsOnly(shortUrl)
+        var lastAnswered: String? = null
         try {
-            var currentUrl = shortUrl.trim()
-            if (!currentUrl.startsWith("http")) currentUrl = "https://$currentUrl"
-
             // Validate URL format before attempting connection
             try {
                 val u = URL(currentUrl)
@@ -239,13 +253,15 @@ object UrlCleaner {
 
                 val location = connection.getHeaderField("Location")
                 connection.disconnect()
+                lastAnswered = currentUrl
 
                 if (location.isNullOrEmpty()) {
                     break
                 }
 
-                // Resolve relative redirects
-                lastLocation = if (location.startsWith("http")) {
+                // Resolve relative redirects, then upgrade the target: a redirect to http://
+                // is not followed in the clear either.
+                val target = if (location.startsWith("http", ignoreCase = true)) {
                     location
                 } else {
                     try {
@@ -255,6 +271,7 @@ object UrlCleaner {
                         location
                     }
                 }
+                lastLocation = httpsOnly(target)
 
                 currentUrl = lastLocation
                 redirectCount++
@@ -263,7 +280,9 @@ object UrlCleaner {
             lastLocation ?: shortUrl
         } catch (e: Exception) {
             e.printStackTrace()
-            shortUrl
+            // The hop that failed may only answer over http://. Keep the last URL that did answer
+            // over https:// so the user still gets a working link instead of the bare shortener.
+            lastAnswered ?: shortUrl
         }
     }
 }
