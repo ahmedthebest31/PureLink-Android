@@ -1,0 +1,235 @@
+name: Reproducible release
+
+# Builds the release APK from a tag on a GitHub-hosted runner, so the binary we
+# publish never depends on a developer machine.
+#
+# Guarantees:
+#   * JDK 21 (Temurin) only, Gradle 9.3.1 pinned by sha256 in the wrapper, and
+#     the wrapper jar itself validated.
+#   * No build cache, no daemon reuse between builds, two clean builds of the
+#     same commit compared byte for byte. The job fails if they differ.
+#   * Signing comes from repository secrets. If they are missing the APK is
+#     built unsigned, the run still succeeds, and a warning is raised.
+#   * The APK plus its sha256 and build info are uploaded as artifacts, and are
+#     attached to the GitHub release for the tag (a draft is created if there
+#     is no release yet).
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing tag to build (e.g. v4.1.1). Leave empty to build the ref this run started from; release assets are skipped for an untagged ref.'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+concurrency:
+  group: reproducible-release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  TZ: UTC
+  LANG: C.UTF-8
+  LC_ALL: C.UTF-8
+  GRADLE_OPTS: -Dorg.gradle.caching=false -Dorg.gradle.daemon=false -Dfile.encoding=UTF-8
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build:
+    name: Clean build twice and compare
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - name: Check out the tagged commit
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.tag != '' && inputs.tag || github.ref }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Resolve version
+        id: ver
+        env:
+          REQUESTED_TAG: ${{ inputs.tag }}
+        run: |
+          set -euo pipefail
+          commit="$(git rev-parse HEAD)"
+          tag="$(git describe --tags --exact-match "$commit" 2>/dev/null || true)"
+          if [[ -n "${REQUESTED_TAG:-}" ]]; then
+            resolved="$(git rev-parse "refs/tags/${REQUESTED_TAG}^{commit}")"
+            if [[ "$resolved" != "$commit" ]]; then
+              echo "::error::Checked out $commit but tag $REQUESTED_TAG points at $resolved."
+              exit 1
+            fi
+            tag="$REQUESTED_TAG"
+          fi
+          if [[ "${{ github.event_name }}" == "push" && -z "$tag" ]]; then
+            echo "::error::Release builds must run from a tag; HEAD $commit is not tagged."
+            exit 1
+          fi
+          version="${tag:-dry-run-${commit:0:7}}"
+          {
+            echo "tag=$tag"
+            echo "commit=$commit"
+            echo "version=$version"
+          } >> "$GITHUB_OUTPUT"
+          echo "Building $version from $commit"
+
+      - name: Install JDK 21 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          check-latest: false
+
+      - name: Validate the Gradle wrapper jar
+        uses: gradle/actions/wrapper-validation@v4
+
+      - name: Pin the Gradle distribution
+        run: |
+          set -euo pipefail
+          props=gradle/wrapper/gradle-wrapper.properties
+          expected_sha=b266d5ff6b90eada6dc3b20cb090e3731302e553a27c5d3e4df1f0d76beaff06
+          url="$(sed -n 's/^distributionUrl=//p' "$props")"
+          sha="$(sed -n 's/^distributionSha256Sum=//p' "$props")"
+          if [[ "$url" != *gradle-9.3.1-bin.zip ]]; then
+            echo "::error::$props does not point at Gradle 9.3.1 (got: $url)"
+            exit 1
+          fi
+          if [[ "$sha" != "$expected_sha" ]]; then
+            echo "::error::distributionSha256Sum is '$sha', expected '$expected_sha'"
+            exit 1
+          fi
+          echo "Gradle 9.3.1 pinned by sha256 $sha"
+
+      - name: Check the daemon JVM criteria
+        run: |
+          set -euo pipefail
+          criteria=gradle/gradle-daemon-jvm.properties
+          if ! grep -qx 'toolchainVersion=21' "$criteria"; then
+            echo "::error::$criteria must pin toolchainVersion=21"
+            exit 1
+          fi
+
+      - name: Install the pinned Android SDK packages
+        run: |
+          set -euo pipefail
+          sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+          "$sdkmanager" --install "platforms;android-36" "build-tools;36.0.0" > /dev/null
+          "$sdkmanager" --licenses > /dev/null || true
+
+      - name: Configure signing
+        id: signing
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          missing=()
+          for name in KEYSTORE_BASE64 KEYSTORE_PASSWORD KEY_ALIAS KEY_PASSWORD; do
+            if [[ -z "${!name:-}" ]]; then missing+=("$name"); fi
+          done
+          if (( ${#missing[@]} > 0 )); then
+            echo "::warning title=Unsigned build::Signing secrets missing (${missing[*]}). Building an unsigned release APK; do not publish it."
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$GITHUB_WORKSPACE/release.keystore"
+          {
+            echo "release.store.file=../release.keystore"
+            echo "release.store.password=$KEYSTORE_PASSWORD"
+            echo "release.key.alias=$KEY_ALIAS"
+            echo "release.key.password=$KEY_PASSWORD"
+          } > "$GITHUB_WORKSPACE/signing.properties"
+          chmod 600 "$GITHUB_WORKSPACE/signing.properties" "$GITHUB_WORKSPACE/release.keystore"
+          echo "signed=true" >> "$GITHUB_OUTPUT"
+
+      - name: Clean build 1 of 2
+        run: |
+          set -euo pipefail
+          rm -rf app/build build .gradle .kotlin
+          ./gradlew --no-daemon --no-build-cache --stacktrace :app:assembleRelease
+          mkdir -p out/build1
+          cp app/build/outputs/apk/release/*.apk out/build1/
+
+      - name: Clean build 2 of 2
+        run: |
+          set -euo pipefail
+          rm -rf app/build build .gradle .kotlin
+          ./gradlew --no-daemon --no-build-cache --stacktrace :app:assembleRelease
+          mkdir -p out/build2
+          cp app/build/outputs/apk/release/*.apk out/build2/
+
+      - name: Determinism gate
+        id: gate
+        run: |
+          set -euo pipefail
+          apk1="$(ls out/build1/*.apk)"
+          apk2="$(ls out/build2/*.apk)"
+          h1="$(sha256sum "$apk1" | cut -d' ' -f1)"
+          h2="$(sha256sum "$apk2" | cut -d' ' -f1)"
+          echo "build 1: $h1 ($(stat -c%s "$apk1") bytes)"
+          echo "build 2: $h2 ($(stat -c%s "$apk2") bytes)"
+          if [[ "$h1" != "$h2" ]]; then
+            echo "::error title=Not reproducible::Two clean builds of the same commit produced different APKs."
+            cmp -l "$apk1" "$apk2" | head -20 || true
+            exit 1
+          fi
+          name="PureLink-${{ steps.ver.outputs.version }}-release.apk"
+          cp "$apk1" "out/$name"
+          ( cd out && sha256sum "$name" > "$name.sha256" )
+          echo "apk=out/$name" >> "$GITHUB_OUTPUT"
+          echo "sha256=$h1" >> "$GITHUB_OUTPUT"
+
+      - name: Write build info
+        run: |
+          set -euo pipefail
+          {
+            echo "version: ${{ steps.ver.outputs.version }}"
+            echo "tag: ${{ steps.ver.outputs.tag }}"
+            echo "commit: ${{ steps.ver.outputs.commit }}"
+            echo "signed: ${{ steps.signing.outputs.signed }}"
+            echo "apk: $(basename "${{ steps.gate.outputs.apk }}")"
+            echo "apk sha256: ${{ steps.gate.outputs.sha256 }}"
+            echo "java: $(java -version 2>&1 | head -1)"
+            echo "runner: ${{ runner.os }} ${{ runner.arch }}"
+            echo "workflow run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          } > out/BUILD-INFO.txt
+          cat out/BUILD-INFO.txt
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: PureLink-${{ steps.ver.outputs.version }}
+          path: out/*
+          if-no-files-found: error
+
+      - name: Warn that the APK is unsigned
+        if: steps.signing.outputs.signed != 'true'
+        run: echo "::warning title=Unsigned APK::No signing secrets configured, so release assets were not attached. Add KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS and KEY_PASSWORD, then re-run."
+
+      - name: Attach to the GitHub release
+        if: steps.ver.outputs.tag != '' && steps.signing.outputs.signed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          tag="${{ steps.ver.outputs.tag }}"
+          if gh release view "$tag" > /dev/null 2>&1; then
+            gh release upload "$tag" out/*.apk out/*.sha256 out/BUILD-INFO.txt --clobber
+          else
+            gh release create "$tag" out/*.apk out/*.sha256 out/BUILD-INFO.txt \
+              --draft \
+              --title "$tag" \
+              --notes "Built from tag $tag on GitHub Actions (${{ steps.ver.outputs.commit }}) and verified reproducible: two clean builds matched. APK sha256: ${{ steps.gate.outputs.sha256 }}"
+          fi

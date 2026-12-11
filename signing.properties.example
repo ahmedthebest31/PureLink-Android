@@ -1,8 +1,12 @@
-# Example Keystore Configuration
-# Rename this file to 'signing.properties' and fill in your real data.
-# Note: 'storeFile' path is relative to the app module.
+# Local signing configuration.
+# Copy this file to 'signing.properties' (git-ignored) and fill in your real values.
+# These are the keys app/build.gradle.kts reads; a missing key fails the build.
+# 'release.store.file' is relative to the app module directory.
+# CI does not read this file: the release workflow writes signing.properties at
+# run time from the KEYSTORE_BASE64, KEYSTORE_PASSWORD, KEY_ALIAS and
+# KEY_PASSWORD secrets.
 
-storeFile=../my-release-key.jks
-storePassword=YourStorePassword123
-keyAlias=YourKeyAlias
-keyPassword=YourKeyPassword123
+release.store.file=../my-release-key.jks
+release.store.password=YourStorePassword123
+release.key.alias=YourKeyAlias
+release.key.password=YourKeyPassword123
