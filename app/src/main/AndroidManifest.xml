@@ -13,6 +13,8 @@
         <package android:name="com.android.vending" />
     </queries>
 
+    <!-- Every request the app makes is https. Stated explicitly because minSdk 26 still allows
+         cleartext by default; Android 9+ already blocks it. -->
     <application
         android:allowBackup="false"
         android:fullBackupContent="false"
@@ -22,6 +24,7 @@
         android:roundIcon="@mipmap/ic_launcher_round"
         android:label="@string/app_name"
         android:theme="@style/Theme.PureLink"
+        android:usesCleartextTraffic="false"
         android:localeConfig="@xml/locales_config" >
 
         <activity
