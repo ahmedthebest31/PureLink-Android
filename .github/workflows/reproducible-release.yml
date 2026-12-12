@@ -191,6 +191,66 @@ jobs:
           echo "apk=out/$name" >> "$GITHUB_OUTPUT"
           echo "sha256=$h1" >> "$GITHUB_OUTPUT"
 
+      - name: Verify the APK version matches the tag
+        env:
+          TAG: ${{ steps.ver.outputs.tag }}
+          APK: ${{ steps.gate.outputs.apk }}
+        run: |
+          set -euo pipefail
+
+          # The determinism gate above picked the one release APK this run publishes.
+          if [[ -z "${APK:-}" || ! -f "$APK" ]]; then
+            echo "::error title=Release APK missing::The determinism gate did not produce a release APK at '${APK:-<empty>}'."
+            exit 1
+          fi
+
+          # aapt2 ships with the Android build-tools installed earlier in this job.
+          # Prefer the pinned 36.0.0, then the newest build-tools present, then PATH.
+          aapt2=""
+          if [[ -x "${ANDROID_HOME:-}/build-tools/36.0.0/aapt2" ]]; then
+            aapt2="$ANDROID_HOME/build-tools/36.0.0/aapt2"
+          else
+            for candidate in $(ls -1 "${ANDROID_HOME:-}/build-tools"/*/aapt2 2>/dev/null | sort -V -r || true); do
+              if [[ -x "$candidate" ]]; then
+                aapt2="$candidate"
+                break
+              fi
+            done
+          fi
+          if [[ -z "$aapt2" ]]; then
+            aapt2="$(command -v aapt2 || true)"
+          fi
+          if [[ -z "$aapt2" ]]; then
+            echo "::error title=aapt2 not found::No aapt2 under \$ANDROID_HOME/build-tools or on PATH, so the APK version cannot be read."
+            exit 1
+          fi
+          echo "Reading $APK with $aapt2"
+
+          badging="$("$aapt2" dump badging "$APK")"
+          package_line="$(printf '%s\n' "$badging" | grep -m1 '^package: ' || true)"
+          version_code="$(printf '%s\n' "$package_line" | sed -n "s/.*versionCode='\([^']*\)'.*/\1/p")"
+          version_name="$(printf '%s\n' "$package_line" | sed -n "s/.*versionName='\([^']*\)'.*/\1/p")"
+          if [[ -z "$version_name" || -z "$version_code" ]]; then
+            echo "::error title=APK version unreadable::$aapt2 could not read versionName/versionCode from $APK."
+            printf '%s\n' "$badging" | head -5
+            exit 1
+          fi
+          echo "APK versionName: $version_name"
+          echo "APK versionCode: $version_code (logged for reference only, not compared)"
+
+          if [[ -z "${TAG:-}" ]]; then
+            echo "::notice title=Untagged build::This run has no tag, so there is no tag version to compare against. An untagged run publishes nothing."
+            exit 0
+          fi
+
+          # v4.1.1 -> 4.1.1
+          expected="${TAG#v}"
+          if [[ "$version_name" != "$expected" ]]; then
+            echo "::error title=Tag and APK version disagree::Tag $TAG says version $expected, but the release APK says versionName $version_name (versionCode $version_code). Refusing to publish this build."
+            exit 1
+          fi
+          echo "OK: tag $TAG matches the APK versionName $version_name."
+
       - name: Write build info
         run: |
           set -euo pipefail
