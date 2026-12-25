@@ -1,0 +1,161 @@
+name: Dependabot auto-merge
+
+# Pull requests opened by Dependabot get a read-only GITHUB_TOKEN when a
+# workflow is triggered by `pull_request`, and enabling auto-merge needs write
+# access. `pull_request_target` runs in the context of the base branch and is
+# not restricted that way. This workflow never checks out or runs code from the
+# pull request: it only reads metadata and the Checks API, so the base-context
+# token is safe here.
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened, ready_for_review]
+
+permissions:
+  contents: write
+  pull-requests: write
+  checks: read
+  actions: read
+
+concurrency:
+  group: dependabot-auto-merge-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  auto-merge:
+    name: Enable auto-merge after checks pass
+    if: >-
+      github.event.pull_request.user.login == 'dependabot[bot]' &&
+      github.event.pull_request.draft == false &&
+      startsWith(github.event.pull_request.head.ref, 'dependabot/')
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Read Dependabot metadata
+        id: metadata
+        uses: dependabot/fetch-metadata@25dd0e34f4fe68f24cc83900b1fe3fe149efef98  # v3.1.0
+        with:
+          github-token: ${{ github.token }}
+
+      - name: Keep major updates open
+        id: decide
+        env:
+          UPDATE_TYPE: ${{ steps.metadata.outputs.update-type }}
+        run: |
+          set -euo pipefail
+          case "${UPDATE_TYPE:-}" in
+            version-update:semver-minor|version-update:semver-patch)
+              echo "eligible=true" >> "$GITHUB_OUTPUT"
+              echo "Update type is ${UPDATE_TYPE}: minor and patch updates may auto-merge."
+              ;;
+            *)
+              echo "eligible=false" >> "$GITHUB_OUTPUT"
+              echo "::notice::Not enabling auto-merge: update type is '${UPDATE_TYPE:-unknown}'. Only minor and patch updates auto-merge; this one stays open for review."
+              ;;
+          esac
+
+      - name: Require checks on the head commit and wait for all of them to pass
+        id: checks
+        if: steps.decide.outputs.eligible == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          SELF_RUN_ID: ${{ github.run_id }}
+          APPEAR_TIMEOUT_SECONDS: "900"
+          PASS_TIMEOUT_SECONDS: "2700"
+        run: |
+          set -euo pipefail
+
+          work="$(mktemp -d)"
+          trap 'rm -rf "$work"' EXIT
+          runs="$work/check-runs.tsv"
+
+          # Every check run on the head commit, minus this workflow's own run.
+          collect() {
+            local page_out
+            page_out="$work/page.tsv"
+            : > "$page_out"
+            if ! gh api --paginate "repos/$REPO/commits/$HEAD_SHA/check-runs?per_page=100" \
+              --jq '.check_runs[] | [.name, .status, (.conclusion // "-"), (.details_url // "-")] | @tsv' \
+              > "$page_out"; then
+              echo "::error::Could not read the check runs for $HEAD_SHA; refusing to enable auto-merge."
+              exit 1
+            fi
+            grep -v -- "/actions/runs/${SELF_RUN_ID}/" "$page_out" > "$runs" || true
+          }
+
+          count()   { wc -l < "$runs" | tr -d ' '; }
+          pending() { awk -F'\t' '$2 != "completed"' "$runs" | wc -l | tr -d ' '; }
+          failing() { awk -F'\t' '$2 == "completed" && $3 != "success" && $3 != "neutral" && $3 != "skipped"' "$runs" | wc -l | tr -d ' '; }
+
+          echo "Head commit: $HEAD_SHA"
+
+          # A check run has to exist before anything can be called passing.
+          deadline=$(( $(date +%s) + APPEAR_TIMEOUT_SECONDS ))
+          while :; do
+            collect
+            if [ "$(count)" -gt 0 ]; then break; fi
+            if [ "$(date +%s)" -ge "$deadline" ]; then
+              echo "::error::No check runs were created on $HEAD_SHA within ${APPEAR_TIMEOUT_SECONDS}s. Refusing to enable auto-merge without checks."
+              exit 1
+            fi
+            sleep 20
+          done
+
+          echo "$(count) check run(s) found on the head commit; waiting for them to finish."
+          deadline=$(( $(date +%s) + PASS_TIMEOUT_SECONDS ))
+          while :; do
+            collect
+            if [ "$(count)" -eq 0 ]; then
+              echo "::error::The check runs on $HEAD_SHA disappeared; refusing to enable auto-merge."
+              exit 1
+            fi
+            if [ "$(failing)" -gt 0 ]; then
+              echo "::error::At least one check on $HEAD_SHA did not pass; leaving the pull request open."
+              awk -F'\t' '$2 == "completed" && $3 != "success" && $3 != "neutral" && $3 != "skipped" {print "  - " $1 " (" $3 ")"}' "$runs"
+              exit 1
+            fi
+            if [ "$(pending)" -eq 0 ]; then break; fi
+            if [ "$(date +%s)" -ge "$deadline" ]; then
+              echo "::error::Timed out with $(pending) check(s) still running on $HEAD_SHA; leaving the pull request open."
+              exit 1
+            fi
+            sleep 20
+          done
+          echo "All checks on $HEAD_SHA passed."
+
+      - name: Enable auto-merge
+        if: steps.decide.outputs.eligible == 'true' && steps.checks.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+
+          current_head="$(gh pr view "$PR_NUMBER" --repo "$REPO" --json headRefOid --jq .headRefOid)"
+          if [ "$current_head" != "$HEAD_SHA" ]; then
+            echo "::error::The head moved to $current_head while checks were running. A new run of this workflow will check the new head; nothing merged."
+            exit 1
+          fi
+
+          err="$(mktemp)"
+          if gh pr merge "$PR_NUMBER" --repo "$REPO" --auto --squash --match-head-commit "$HEAD_SHA" 2>"$err"; then
+            echo "Auto-merge enabled; GitHub squash-merges once the branch's own requirements are met."
+            exit 0
+          fi
+          cat "$err"
+
+          # A repository with no required checks refuses to *enable* auto-merge
+          # because the pull request is already mergeable. Every check on the
+          # head has passed by now, so merge it the same way; GitHub still
+          # enforces branch protection on this merge.
+          if grep -qiE 'clean status|already mergeable|can be merged immediately' "$err"; then
+            echo "Auto-merge is not applicable here; merging the verified head directly."
+            gh pr merge "$PR_NUMBER" --repo "$REPO" --squash --match-head-commit "$HEAD_SHA"
+            exit 0
+          fi
+
+          echo "::error::Could not enable auto-merge; leaving the pull request open."
+          exit 1
