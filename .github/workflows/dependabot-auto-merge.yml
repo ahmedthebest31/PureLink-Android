@@ -1,13 +1,11 @@
 name: Dependabot auto-merge
 
-# Pull requests opened by Dependabot get a read-only GITHUB_TOKEN when a
-# workflow is triggered by `pull_request`, and enabling auto-merge needs write
-# access. `pull_request_target` runs in the context of the base branch and is
-# not restricted that way. This workflow never checks out or runs code from the
-# pull request: it only reads metadata and the Checks API, so the base-context
-# token is safe here.
+# `pull_request`, not `pull_request_target`: GitHub blocks `pull_request_target`
+# on public repositories by default, and this workflow never needs it. Pull
+# requests opened by Dependabot get a read-only GITHUB_TOKEN by default, so the
+# permissions block below raises it to exactly what enabling auto-merge needs.
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
 
 permissions:
@@ -24,7 +22,8 @@ jobs:
   auto-merge:
     name: Enable auto-merge after checks pass
     if: >-
-      github.event.pull_request.user.login == 'dependabot[bot]' &&
+      (github.event.pull_request.user.login == 'dependabot[bot]' ||
+       github.event.pull_request.user.login == 'app/dependabot') &&
       github.event.pull_request.draft == false &&
       startsWith(github.event.pull_request.head.ref, 'dependabot/')
     runs-on: ubuntu-latest
