@@ -91,7 +91,7 @@ jobs:
           check-latest: false
 
       - name: Validate the Gradle wrapper jar
-        uses: gradle/actions/wrapper-validation@v4
+        uses: gradle/actions/wrapper-validation@v6
 
       - name: Pin the Gradle distribution
         run: |
