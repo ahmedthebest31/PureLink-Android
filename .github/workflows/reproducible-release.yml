@@ -49,7 +49,7 @@ jobs:
     timeout-minutes: 45
     steps:
       - name: Check out the tagged commit
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: ${{ inputs.tag != '' && inputs.tag || github.ref }}
           fetch-depth: 0
