@@ -268,7 +268,7 @@ jobs:
           cat out/BUILD-INFO.txt
 
       - name: Upload artifacts
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: PureLink-${{ steps.ver.outputs.version }}
           path: out/*
